@@ -30,10 +30,12 @@
 \begin{abstract}
 In the independent Gaussian row model, a randomized simplex algorithm uses
 \[
- O\!\left(\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right)
+ O\!\left(\theta\,\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right)
 \]
-pivots in expectation, with the dimension factor in the first term
-reduced to $d^{5/4}$ up to logarithms when $1/\sigma$ is polynomially
+pivots in expectation, where $\theta=\min\{1,(d/\log(en/d))^{1/4}\}$
+(so $\theta\le 1$ throughout and strictly improves the bound when
+$\log(en/d)>d$), with the dimension factor in the first term reduced to
+$\theta d^{5/4}$ up to logarithms when $1/\sigma$ is polynomially
 bounded in $n$.
 Here $n$ is the number of constraints, $d$ is the dimension and $\sigma$
 is the noise standard deviation. We count pivots in exact real arithmetic,
@@ -73,7 +75,7 @@ independent uniform direction in $\R^d$. The problem is to maximize $c^T x$ subj
 $Ax\le b$, with $n$ inequalities and $d$ variables. For $\sigma>0$ write
 \[
  L=\log(en/d),\quad J=\log(en),\quad s=\min(1,\sigma),
- \qquad D=\min\{\log(en/s),dL\}.
+ \qquad D=\min\{\log(en/s),dL\},\qquad \theta=\min\{1,(d/L)^{1/4}\}.
 \]
 All logarithms are natural. Implicit constants are absolute unless indicated.
 Perturbing a matrix means adding mutually independent $N(0,\sigma^2)$
@@ -89,7 +91,7 @@ the following models.
 \end{enumerate}
 The expected number of feasible bases whose normal cones meet $W$ away from zero is
 \begin{equation}\label{eq1}
- O\left((d^{5/4}\sigma^{-1/2}+d^{3/2})\sqrt L\,D\right).
+ O\left((\theta\,d^{5/4}\sigma^{-1/2}+d^{3/2})\sqrt L\,D\right).
 \end{equation}
 This also bounds the expected number of vertices of the orthogonal projection onto $W$ and
 the expected number of bases visited in a single linear sweep of objectives in this plane that avoids the zero objective. The count is zero
@@ -100,7 +102,7 @@ for an empty feasible set. The second direction must be random as specified.
 given the noise level $\sigma$, there is a randomized shadow-vertex simplex
 algorithm whose expected number of pivots is
 \begin{equation}\label{eq2}
- O\left(d^{5/4}\sigma^{-1/2}\sqrt L\,D+d^{3/2}J^2\right).
+ O\left(\theta\,d^{5/4}\sigma^{-1/2}\sqrt L\,D+d^{3/2}J^2\right).
 \end{equation}
 It returns an optimal basis, an infeasibility certificate, or a feasible point and an
 improving recession direction. The count includes auxiliary LPs and restarts. The algorithm
@@ -109,10 +111,10 @@ uses exact real arithmetic.
 
 Since $D\le dL$, the bound in \eqref{eq2} is uniformly
 \begin{equation}\label{eq3}
- O\left(d^{9/4}\sigma^{-1/2}L^{3/2}+d^{3/2}J^2\right).
+ O\left(\theta\,d^{9/4}\sigma^{-1/2}L^{3/2}+d^{3/2}J^2\right).
 \end{equation}
 For $1/\sigma\le n^K$ with fixed $K$, the first term in \eqref{eq2} is
-$O_K(d^{5/4}\sigma^{-1/2}J^{3/2})$. Keeping the minimum in $D$ matters for the uniform
+$O_K(\theta\,d^{5/4}\sigma^{-1/2}J^{3/2})$. Keeping the minimum in $D$ matters for the uniform
 statement. For $n<d$, full row rank gives feasibility, and a fixed nonzero objective almost
 surely has a nonzero projection on the nullspace, so no pivots are needed.
 
@@ -769,8 +771,35 @@ times $\exp((d+1)L')$ by the binomial bound. The uniform restart estimate applie
 bound as well.
 
 When $\log(1/s)>2(d+1)L'$ this suffices by itself. Otherwise $J_s=O(dL)$ as $L'\le(1+\log
-100)L$. This proves \eqref{eq2} and \eqref{eq3} and completes the proof of
-Theorem~\ref{pivots}.\hfill$\square$
+100)L$. This proves \eqref{eq2} and \eqref{eq3} with $\theta=1$.
+
+\paragraph{Refinement when the number of rows is large.}
+In \eqref{eq1}--\eqref{eq3} the term containing $\sigma^{-1/2}$ is
+further multiplied by $\theta=\min\{1,(d/L)^{1/4}\}$. To see this, first
+work in the setting of Proposition~\ref{prop}, with $L=\log(eN/d)$. Write
+$a_i=\bar a_i+sG_i$. For any unit $u$ the contribution of the means to
+the average in \eqref{eq8} is at most one. Conditional on $u$, the
+$u^T G_i$ are standard normal. The log-sum-exp argument of Section~\ref{sec4}
+bounds the expected top-$d$ average of their absolute values by
+$\sqrt{2\log(2N/d)}$. The same section gives
+$\E K_A/\sqrt d\le d^{-1/2}+Cs\sqrt L$. Combining with \eqref{eq9} gives
+\[
+ \E B(u)\le C\big(\min\{1,\sqrt{L/d}\}+s\sqrt L\big).
+\]
+The square-root estimate of Section~\ref{sec7} now gives
+$C(\theta d^{5/4}/\sqrt s+d^{3/2})\sqrt L$. This proves the corresponding
+refinement of \eqref{eq4} and hence of \eqref{eq1}, since
+$\theta d^{5/4}\sqrt L\ge1$ suffices for the finite-count cutoff.
+
+Restoring $L=\log(en/d)$ changes the auxiliary values of $\theta$ by at most
+absolute factors. The initialization estimate and $\theta\le1$ give
+\eqref{eq15} with its first summand multiplied by $\theta$. For
+$s\le\theta^2/(\sqrt d\,J)$ the modified first summand dominates the second.
+Otherwise $1/s<J\sqrt{\max(d,L)}$, so $J_s=O(J)$. The same finite-count
+cutoff and the same absorption for $\sigma>1$ give the claimed refinement
+of \eqref{eq2} and \eqref{eq3} and complete the proof of
+Theorem~\ref{pivots}. This leaves the power in \eqref{eq3} unchanged
+when $L\le d$.\hfill$\square$
 
 \section{Scope and finite checks}
 The proof is analytic. In particular, \eqref{eq15} still contains a logarithm

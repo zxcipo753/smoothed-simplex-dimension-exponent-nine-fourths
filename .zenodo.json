@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-28",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "language": "eng",
   "creators": [
     {
@@ -17,7 +17,7 @@
       "affiliations": []
     }
   ],
-  "description": "<p>For a linear program with n inequalities in d variables, independent Gaussian perturbations of standard deviation σ are added to the constraint coefficients and right-hand sides. Each unperturbed augmented row has Euclidean norm at most one. A randomized shadow-vertex simplex algorithm uses O(σ<sup>−1/2</sup> d<sup>9/4</sup> log<sup>3/2</sup>(en/d) + d<sup>3/2</sup> log<sup>2</sup>(en)) expected pivots in exact real arithmetic, including initialization and restarts. When 1/σ is polynomially bounded in n, the dimension factor in the noise-dependent term is d<sup>5/4</sup> up to logarithms.</p><p>Independent row deletion controls small slacks. A spherical change of variables controls the dual multipliers. Pairing objective changes with projected displacements gives a bound for shadows spanned by one fixed and one independent random direction. The optimal dimension exponent and a comparable bound for two adversarially fixed objectives remain open.</p>",
+  "description": "<p>For a linear program with n inequalities in d variables, independent Gaussian perturbations of standard deviation σ are added to the constraint coefficients and right-hand sides. Each unperturbed augmented row has Euclidean norm at most one. A randomized shadow-vertex simplex algorithm uses O(θ σ<sup>−1/2</sup> d<sup>9/4</sup> log<sup>3/2</sup>(en/d) + d<sup>3/2</sup> log<sup>2</sup>(en)) expected pivots in exact real arithmetic, including initialization and restarts, where θ = min{1, (d / log(en/d))<sup>1/4</sup>}. When 1/σ is polynomially bounded in n, the dimension factor in the noise-dependent term is θ d<sup>5/4</sup> up to logarithms.</p><p>Independent row deletion controls small slacks. A spherical change of variables controls the dual multipliers. Pairing objective changes with projected displacements gives a bound for shadows spanned by one fixed and one independent random direction. The optimal dimension exponent and a comparable bound for two adversarially fixed objectives remain open. Version 1.1.0 adds the large-row refinement factor θ = min{1, (d / log(en/d))<sup>1/4</sup>} and includes a Stage-1 Lean 4 formalization archive covering the 70-theorem deterministic geometry, incidence, packing, deletion, Gaussian-window, and restart algebraic core (probabilistic integration and expected pivot bounds remain in the manuscript).</p>",
   "keywords": [
     "linear programming",
     "simplex method",

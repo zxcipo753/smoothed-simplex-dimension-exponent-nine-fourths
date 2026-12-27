@@ -12,13 +12,14 @@ Consider maximizing $c^T x$ subject to $Ax\le b$ with $n\ge d\ge 2$ and a fixed 
 Theorem 2 gives a randomized shadow-vertex simplex algorithm with expected pivot count
 
 $$
-O\!\left(\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right).
+O\!\left(\theta\,\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right),
+\qquad \theta = \min\{1,(d/\log(en/d))^{1/4}\}.
 $$
 
-The power of $d$ multiplying $\sigma^{-1/2}$ improves from $11/4$ in [Bach and Huiberts, FOCS 2025](https://arxiv.org/abs/2504.04197) to $9/4$. For $1/\sigma\le n^K$ with fixed $K$, the sharper bound is
+The power of $d$ multiplying $\sigma^{-1/2}$ improves from $11/4$ in [Bach and Huiberts, FOCS 2025](https://arxiv.org/abs/2504.04197) to $9/4$ uniformly (and strictly further by the factor $\theta$ whenever $\log(en/d) > d$). For $1/\sigma\le n^K$ with fixed $K$, the sharper bound is
 
 $$
-O_K\!\left(\sigma^{-1/2}d^{5/4}\log^{3/2}(en)+d^{3/2}\log^2(en)\right).
+O_K\!\left(\theta\,\sigma^{-1/2}d^{5/4}\log^{3/2}(en)+d^{3/2}\log^2(en)\right).
 $$
 
 The algorithm uses the supplied noise level. The count includes the auxiliary paths and restarts in exact real arithmetic. It does not bound bit complexity. The algorithm returns an optimal basis, an infeasibility certificate, or a feasible point and an improving recession direction.
@@ -47,4 +48,8 @@ Build the paper with Tectonic.
 tectonic main.tex
 ~~~
 
-The bibliography is included in the source. A rebuilt PDF may have a different checksum. The manifest covers the citation file, this README, the distributed PDF, the LaTeX source and the verifier.
+The bibliography is included in the source. A rebuilt PDF may have a different checksum. The manifest covers the citation file, this README, the distributed PDF, the LaTeX source, the verifier, and the Lean 4 companion archive.
+
+## Lean 4 Stage-1 formalization archive (`v1.1.0`)
+
+The archive `smoothed-simplex-d94-lean4-v110.tar.gz` accompanies this release with a Stage-1 Lean 4 formalization of the 70-theorem deterministic geometry, incidence, packing, deletion, Gaussian window, and restart algebraic core (48,039 declarations independently checked under `lake --wfail build`, `lean4checker`, and `nanoda_bin` using only standard axioms `propext`, `Classical.choice`, `Quot.sound`; the probabilistic integration and overall expected pivot bounds remain analytic in the manuscript). Full scope boundaries are documented in `LEAN_BUNDLE/SCOPE.md`.

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the preprint in preferred-citation when using these results or the accompanying checks."
 type: software
 title: "Improved dimension exponent in the smoothed analysis of the simplex method"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/smoothed-simplex-dimension-exponent-nine-fourths"
 authors:
@@ -28,5 +28,5 @@ preferred-citation:
   year: 2026
   month: 12
   date-released: "2026-12-28"
-  version: "1.0.0"
+  version: "1.1.0"
   url: "https://github.com/zxcipo753/smoothed-simplex-dimension-exponent-nine-fourths"
