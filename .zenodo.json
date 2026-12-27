@@ -1,0 +1,28 @@
+{
+  "title": "Improved dimension exponent in the smoothed analysis of the simplex method",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-28",
+  "version": "1.0.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>For a linear program with n inequalities in d variables, independent Gaussian perturbations of standard deviation σ are added to the constraint coefficients and right-hand sides. Each unperturbed augmented row has Euclidean norm at most one. A randomized shadow-vertex simplex algorithm uses O(σ<sup>−1/2</sup> d<sup>9/4</sup> log<sup>3/2</sup>(en/d) + d<sup>3/2</sup> log<sup>2</sup>(en)) expected pivots in exact real arithmetic, including initialization and restarts. When 1/σ is polynomially bounded in n, the dimension factor in the noise-dependent term is d<sup>5/4</sup> up to logarithms.</p><p>Independent row deletion controls small slacks. A spherical change of variables controls the dual multipliers. Pairing objective changes with projected displacements gives a bound for shadows spanned by one fixed and one independent random direction. The optimal dimension exponent and a comparable bound for two adversarially fixed objectives remain open.</p>",
+  "keywords": [
+    "linear programming",
+    "simplex method",
+    "smoothed analysis",
+    "shadow-vertex algorithm",
+    "Gaussian perturbations"
+  ]
+}
