@@ -1,55 +1,46 @@
 # Improved dimension exponent in the smoothed analysis of the simplex method
 
 [Qian Peng](https://orcid.org/0009-0009-2486-2485) and [Peiwei Wu](https://orcid.org/0009-0008-3096-1669)  
-December 28, 2026 · [Manuscript](main.pdf) · [LaTeX source](main.tex) · [Citation](CITATION.cff)
+First released December 28, 2026 · [Current manuscript source](main.tex) · [Citation](CITATION.cff)
 
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au).
 
-## Result
+**Edition note.** The [distributed PDF](main.pdf) is the earlier [archived paper](https://doi.org/10.5281/zenodo.25699297). It predates the changes in the current source. The archived paper includes the large-row factor $\theta$. The source revision of December 30, 2026 removes the need to supply the noise level, extends the pivot guarantee to unit right-hand sides, sharpens the additive term, and adds Theorems 3 and 4. Use the source for those results.
 
-Consider maximizing $c^T x$ subject to $Ax\le b$ with $n\ge d\ge 2$ and a fixed unit objective. Each row of the mean matrix $(\bar A,\bar b)$ has norm at most one. All entries of the augmented matrix receive independent Gaussian noise of standard deviation $\sigma>0$.
+## Expected pivots and shadow size
 
-Theorem 2 gives a randomized shadow-vertex simplex algorithm with expected pivot count
+Maximize $c^T x$ subject to $Ax\le b$, with $n\ge d\ge 2$ and a fixed unit objective. Either $b$ is the all-ones vector and the rows of $A$ are perturbed, or the augmented rows of $(A,b)$ are perturbed. In each case the perturbed rows are independent Gaussians with means of norm at most one and covariance $\sigma^2 I$, for any $\sigma>0$.
 
-$$
-O\!\left(\theta\,\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right),
-\qquad \theta = \min\{1,(d/\log(en/d))^{1/4}\}.
-$$
-
-The power of $d$ multiplying $\sigma^{-1/2}$ improves from $11/4$ in [Bach and Huiberts, FOCS 2025](https://arxiv.org/abs/2504.04197) to $9/4$ uniformly (and strictly further by the factor $\theta$ whenever $\log(en/d) > d$). For $1/\sigma\le n^K$ with fixed $K$, the sharper bound is
+Put $L=\log(en/d)$, $J=\log(en)$, $D=\min\{dL,\log(en/\min(1,\sigma))\}$ and $\theta=\min\{1,(d/L)^{1/4}\}$. The randomized shadow-vertex algorithm of Theorem 2 uses
 
 $$
-O_K\!\left(\theta\,\sigma^{-1/2}d^{5/4}\log^{3/2}(en)+d^{3/2}\log^2(en)\right).
+O\!\left(\theta\,\sigma^{-1/2}d^{5/4}\sqrt L\,D + d^{3/2}\sqrt L\,J\right)
 $$
 
-The algorithm uses the supplied noise level. The count includes the auxiliary paths and restarts in exact real arithmetic. It does not bound bit complexity. The algorithm returns an optimal basis, an infeasibility certificate, or a feasible point and an improving recession direction.
+expected pivots, including initialization and all restarts. Using $D\le dL$ gives dimension exponent $9/4$ in the noise-dependent term, compared with $11/4$ in [Bach and Huiberts](https://arxiv.org/abs/2504.04197v2). If $1/\sigma\le n^K$ for fixed $K$, then $D=O_K(J)$.
 
-## Reading the proof
+The algorithm receives only $A,b,c$. It returns an optimal basis, an infeasibility certificate, or a feasible point and an improving recession direction. Section 10 counts the local work in exact real arithmetic with standard Gaussian and uniform draws and square roots. There is no bit complexity claim.
 
-- Sections 2–7 prove Theorem 1 for a plane spanned by one fixed objective and an independent random direction. The shadow estimate covers both unit and Gaussian right-hand sides. Independent row deletion controls small slacks. A spherical change of variables controls multipliers. The packing argument pairs changes in objective with projected displacements between retained bases.
-- Sections 8–10 prove Theorem 2 for perturbed right-hand sides. The two groups in Proposition 1 allow the artificial bounds to grow without increasing the estimate. Counting all possible bases for very small noise removes the remaining logarithm of the inverse noise from the uniform bound.
+Theorem 1 gives the same upper bound for feasible bases hit by the plane spanned by $c$ and an independent uniform direction. The higher-dimensional argument requires this randomness. Sections 2–7 charge small slacks by deleting rows, move the random direction to control multipliers, and bound the number of surviving bases by pairing changes in objective with projected displacements. Sections 8–10 construct the starting simplex and average over the random scale before counting the paths.
 
-The optimal dimension exponent and a comparable shadow estimate for two adversarially fixed objectives remain open.
+## Lower bounds and the planar case
 
-## Reproduction
+- Theorem 3 constructs repeated mean rows in both models. It applies for $n\ge C_0^d$ with an absolute constant $C_0>1$, $0<\sigma\le1$ and $\sigma\sqrt{\log n}$ sufficiently small. In the special case $n\ge\lfloor(4/\sigma)^d\rfloor$, the expected graph diameter, expected hit count and expected length of this algorithm's last path are each $\Omega(\sqrt{d/\sigma}\,\log^{1/4} n)$. At equality in the row threshold and $0<\sigma\le1/d$, this yields $\Omega(\sigma^{-1/2}d^{3/4}\log^{1/4}(4/\sigma))$ for all sufficiently large $d$. The upper and lower bounds in high dimensions leave a gap.
+- Theorem 4 determines the worst expected number of vertices for $d=2$, $n\ge3$ and unit right-hand sides. The same order holds for the worst expected edge count of the convex hull of the rows. Both are $\Theta(\min\{n,\sqrt{\log n}+\sigma^{-1/2}\log^{1/4}(e+n\sqrt\sigma)\})$.
 
-From the directory containing the paper, check the distributed files before rebuilding.
+## Checking the files
+
+Run these commands from the manuscript directory before rebuilding the paper.
 
 ~~~sh
 shasum -a 256 -c SHA256SUMS.txt
 OMP_NUM_THREADS=1 python3 -IB -W error verify.py
 ~~~
 
-The [verifier](verify.py) uses the Python standard library and requires assertions. Python 3.9 or later is recommended. It enumerates 56 bases and 256 subsets of one matrix, checks 126 shears, tests a subsequence of 14 vertices, and checks examples of initialization, interpolation, infeasibility and an improving ray. The basis and certificate calculations use rational arithmetic. The angular checks, 750 spherical Jacobian samples and 1,158 Gaussian density tests use floating point. These are finite consistency checks. The probability estimates and pivot bounds are proved analytically in the manuscript.
+The [verifier](verify.py) uses the Python standard library and requires assertions. Python 3.9 or later is recommended. It checks small systems using rational arithmetic and tests numerical identities for the spherical change of variables, Gaussian estimates, starting covariance, repeated constraints and planar hulls. The finite checks cannot establish the asymptotic bounds.
 
-Build the paper with Tectonic.
+The bibliography is included in the source. To typeset a new PDF, run `tectonic main.tex` in a copy. This replaces the earlier PDF and changes its checksum.
 
-~~~sh
-tectonic main.tex
-~~~
+## Lean 4 companion
 
-The bibliography is included in the source. A rebuilt PDF may have a different checksum. The manifest covers the citation file, this README, the distributed PDF, the LaTeX source, the verifier, and the Lean 4 companion archive.
-
-## Lean 4 Stage-1 formalization archive (`v1.1.0`)
-
-The archive `smoothed-simplex-d94-lean4-v110.tar.gz` accompanies this release with a Stage-1 Lean 4 formalization of the 70-theorem deterministic geometry, incidence, packing, deletion, Gaussian window, and restart algebraic core (48,039 declarations independently checked under `lake --wfail build`, `lean4checker`, and `nanoda_bin` using only standard axioms `propext`, `Classical.choice`, `Quot.sound`; the probabilistic integration and overall expected pivot bounds remain analytic in the manuscript). Full scope boundaries are documented in `LEAN_BUNDLE/SCOPE.md`.
+The [Stage-1 archive](smoothed-simplex-d94-lean4-v110.tar.gz) retains the proof sources, export and verification logs of the earlier core. The archive name identifies that core. Its scope notes and manuscript checksum refer to the current source. The 70 theorem statements include deterministic geometry, deletion, Gaussian interval estimates, packing, certificate identities and conditional restart algebra. The historical checker logs cover the dependency closure of these statements. The randomized algorithm, the full probability estimates and all four numbered theorems remain analytic. See `LEAN_BUNDLE/SCOPE.md` for the exact boundaries.

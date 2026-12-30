@@ -28,27 +28,32 @@
 \maketitle
 
 \begin{abstract}
-In the independent Gaussian row model, a randomized simplex algorithm uses
+A randomized shadow-vertex simplex algorithm uses
 \[
- O\!\left(\theta\,\sigma^{-1/2}d^{9/4}\log^{3/2}(en/d)+d^{3/2}\log^2(en)\right)
+ O\!\left(\theta\,\sigma^{-1/2}d^{9/4}L^{3/2}
+              +d^{3/2}\sqrt L\,\log(en)\right)
 \]
-pivots in expectation, where $\theta=\min\{1,(d/\log(en/d))^{1/4}\}$
-(so $\theta\le 1$ throughout and strictly improves the bound when
-$\log(en/d)>d$), with the dimension factor in the first term reduced to
-$\theta d^{5/4}$ up to logarithms when $1/\sigma$ is polynomially
-bounded in $n$.
-Here $n$ is the number of constraints, $d$ is the dimension and $\sigma$
-is the noise standard deviation. We count pivots in exact real arithmetic,
-including initialization and restarts. Building on work by Spielman and Teng
-(2004)~\cite{ST}, Dadush and Huiberts (2020)~\cite{DH} and Huiberts,
-Lee and Zhang (2023)~\cite{HLZ}, Bach and Huiberts (FOCS 2025,
-\href{https://arxiv.org/abs/2504.04197}{arXiv:2504.04197})~\cite{BH}
-obtained the power $11/4$ at the same noise exponent.
-We bound the number of bases on a semi-random shadow by pairing
-objective changes with projected displacements. Independent row deletion
-controls small slacks, and a change of direction on the sphere controls
-small multipliers. The optimal dimension exponent and a comparable
-bound for shadows with two adversarially fixed objectives remain open.
+expected pivots for $n$ inequalities in $d$ variables, where $n\ge d\ge2$,
+$L=\log(en/d)$ and $\theta=\min\{1,(d/L)^{1/4}\}$. The objective is
+fixed. Each constraint row has mean of norm at most one and receives
+independent $N(0,\sigma^2 I)$ noise for any $\sigma>0$. The row
+includes the right-hand side unless the latter is fixed at one.
+The algorithm needs no noise parameter. We count initialization and
+restarts in exact real arithmetic. At the same noise power, Bach and
+Huiberts obtained dimension exponent $11/4$. We can replace
+$d^{9/4}L^{3/2}$ by
+$d^{5/4}\sqrt L\min\{dL,\log(en/\min(1,\sigma))\}$. For polynomial
+inverse noise the dimension power in the noise-dependent term is
+therefore $5/4$ up to logarithms.
+The proof pairs objective changes with displacements between selected
+bases on a shadow with one random direction.
+For $n=\lfloor(4/\sigma)^d\rfloor$ and $0<\sigma\le1/d$ in sufficiently
+large dimension, we also construct instances of expected graph diameter
+$\Omega(\sigma^{-1/2}d^{3/4}\log^{1/4}(4/\sigma))$.
+The same lower bound holds for the expected length of our final
+path. The dimension bounds do not match. For $d=2$, $n\ge3$ and unit
+right-hand sides we obtain matching bounds on the worst-case expected
+shadow size.
 \end{abstract}
 
 \section{Introduction}
@@ -64,19 +69,29 @@ a simplex algorithm. Vershynin~\cite{V} obtained a polylogarithmic dependence
 on the number of constraints. Dadush and Huiberts~\cite{DH} and Huiberts,
 Lee and Zhang~\cite{HLZ} sharpened the analysis of shadows in a prescribed
 plane. Bach and Huiberts~\cite{BH} exploited the freedom to sample a second
-objective. Their noise-dependent pivot bound is
-$O(\sigma^{-1/2}d^{11/4}\log^{7/4}n)$. The question here is how much
-dimension dependence one can remove while retaining the power
-$\sigma^{-1/2}$ uniformly, even for exponentially small noise.
+objective. Their semi-random shadow bound is
+$O(\sigma^{-1/2}d^{11/4}\log^{7/4}n+d^3\log^2 n)$.
+They also showed why the inverse square root of the noise is significant.
+When the number of rows is sufficiently large, even the shortest paths
+between opposite optima can grow at this rate up to logarithms.
+
+We study the dimension dependence of both estimates. On the upper side
+we first control the expected number of poorly separated bases.
+We can then discard them and compare successive survivors, even
+when they are far apart on the path. On the lower side we associate constraints
+with directions on a sphere. Any $d-1$ successive pivots leave at least
+one common constraint, so a short walk between opposite optima would
+give a short chain of directions crossing the sphere. The challenge is
+to exclude such chains even when a few constraints move unusually far.
 
 \subsection{Model and results}
 Let $n\ge d\ge2$, let $c$ be a fixed unit vector, and let $W$ be spanned by $c$ and an
 independent uniform direction in $\R^d$. The problem is to maximize $c^T x$ subject to
 $Ax\le b$, with $n$ inequalities and $d$ variables. For $\sigma>0$ write
-\[
- L=\log(en/d),\quad J=\log(en),\quad s=\min(1,\sigma),
- \qquad D=\min\{\log(en/s),dL\},\qquad \theta=\min\{1,(d/L)^{1/4}\}.
-\]
+\begin{gather*}
+ L=\log(en/d),\qquad J=\log(en),\qquad s=\min(1,\sigma),\\
+ D=\min\{\log(en/s),dL\},\qquad \theta=\min\{1,(d/L)^{1/4}\}.
+\end{gather*}
 All logarithms are natural. Implicit constants are absolute unless indicated.
 Perturbing a matrix means adding mutually independent $N(0,\sigma^2)$
 entries. The expectation includes the perturbation and the independent
@@ -91,87 +106,196 @@ the following models.
 \end{enumerate}
 The expected number of feasible bases whose normal cones meet $W$ away from zero is
 \begin{equation}\label{eq1}
- O\left((\theta\,d^{5/4}\sigma^{-1/2}+d^{3/2})\sqrt L\,D\right).
+ O\left(\theta\,d^{5/4}\sigma^{-1/2}\sqrt L\,D+d^{3/2}\sqrt L\,J\right).
 \end{equation}
 This also bounds the expected number of vertices of the orthogonal projection onto $W$ and
-the expected number of bases visited in a single linear sweep of objectives in this plane that avoids the zero objective. The count is zero
+the expected number of distinct bases visited in a single linear sweep of
+objectives in this plane that avoids the zero objective. The count is zero
 for an empty feasible set. The second direction must be random as specified.
 \end{theorem}
 
-\begin{theorem}[Pivot complexity]\label{pivots} In the second model,
-given the noise level $\sigma$, there is a randomized shadow-vertex simplex
-algorithm whose expected number of pivots is
+\begin{theorem}[Pivot complexity]\label{pivots}
+For each of the two models there is a randomized shadow-vertex simplex
+algorithm, given only $A,b,c$, whose expected number of pivots is
 \begin{equation}\label{eq2}
- O\left(\theta\,d^{5/4}\sigma^{-1/2}\sqrt L\,D+d^{3/2}J^2\right).
+ O\left(\theta\,d^{5/4}\sigma^{-1/2}\sqrt L\,D+d^{3/2}\sqrt L\,J\right).
 \end{equation}
-It returns an optimal basis, an infeasibility certificate, or a feasible point and an
-improving recession direction. The count includes auxiliary LPs and restarts. The algorithm
-uses exact real arithmetic.
+Almost surely it returns an optimal basis, an infeasibility certificate,
+or a feasible point and an improving recession direction. The count
+includes the auxiliary linear programs and all restarts.
 \end{theorem}
 
-Since $D\le dL$, the bound in \eqref{eq2} is uniformly
+We count basis exchanges in exact real arithmetic. Independent standard
+normal and uniform real draws and square roots are available. We give
+the linear algebra costs in Section~\ref{sec10}. We do not bound
+bit complexity. Neither the mean data nor $\sigma$ are supplied.
+
+Since $D\le dL$, the uniform bound is
 \begin{equation}\label{eq3}
- O\left(\theta\,d^{9/4}\sigma^{-1/2}L^{3/2}+d^{3/2}J^2\right).
+ O\left(\theta\,d^{9/4}\sigma^{-1/2}L^{3/2}+d^{3/2}\sqrt L\,J\right).
 \end{equation}
 For $1/\sigma\le n^K$ with fixed $K$, the first term in \eqref{eq2} is
-$O_K(\theta\,d^{5/4}\sigma^{-1/2}J^{3/2})$. Keeping the minimum in $D$ matters for the uniform
-statement. For $n<d$, full row rank gives feasibility, and a fixed nonzero objective almost
-surely has a nonzero projection on the nullspace, so no pivots are needed.
+$O_K(\theta\,d^{5/4}\sigma^{-1/2}\sqrt L\,J)$. The factor $\theta$ is
+below one when $L>d$ and tends to zero when $L/d$ tends to infinity.
+For $n\le d$, one can solve the tight equations directly. If $n<d$,
+a fixed nonzero objective almost surely has a nonzero projection on the
+nullspace, which gives an improving ray. For $n=d$, test the unique
+basis and use a negative multiplier to find a ray if necessary.
+
+\begin{theorem}[Distance between opposite optima]\label{diameter}
+There are absolute constants $C_0>1$ and $c_0,c_1,c_2>0$ with
+the following property. Suppose $d\ge2$, $n\ge C_0^d$,
+$0<\sigma\le1$ and $\sigma\sqrt{\log n}\le c_0$. Put
+\begin{gather*}
+ q_0=\max\{0,\log(n(\sigma\sqrt d)^{(d-1)/2})\},\\
+ B=\min\left\{d\,n^{1/(d-1)},\ \sqrt{d/\sigma}\,(d+q_0)^{1/4}\right\}.
+\end{gather*}
+In each model there are mean rows such that, with probability at
+least $1-\exp(-c_1 B)$, the feasible region is a bounded
+full-dimensional polytope and, simultaneously for every unit
+objective, every path in its graph from any maximizing vertex
+to any minimizing vertex has at least $c_2 B$ edges.
+In particular the expected graph diameter, the expected number of
+hits in Theorem~\ref{shadow} and the expected number of pivots on
+the final input path of our algorithm are all $\Omega(B)$ on these
+instances.
+\end{theorem}
+
+We take the diameter to be zero if there are no vertices.
+The first term in $B$ accounts for the number of directions we can
+cover with $n$ constraints. The logarithm $q_0$ measures the scope for
+repeating constraints. For $n\ge\lfloor(4/\sigma)^d\rfloor$ in the
+small-noise range above, $q_0\ge\frac12\log n$ and the first term is
+at least $d/\sigma$. Hence $B\asymp\sqrt{d/\sigma}\,(\log n)^{1/4}$.
+In particular, for $n=\lfloor(4/\sigma)^d\rfloor$ and $0<\sigma\le1/d$
+the hypotheses hold for all sufficiently large $d$, uniformly in
+$\sigma$, and $B\asymp\sigma^{-1/2}d^{3/4}\log^{1/4}(4/\sigma)$.
+The assertion about the final path uses the symmetry of our auxiliary
+objective. It does not apply to arbitrary initialization rules.
 
 \paragraph{Relation to previous work.}
-We use the model, the semi-random plane, the idea of separating both
-multipliers and slacks, and the three paths through the unit, interpolated
-and input systems from Bach and Huiberts~\cite{BH}. See Sections~1.1,
-3 and~4 of their full text, especially Theorems~35 and~38 on separation,
-Theorem~47 on path length and Theorems~51 and~52 on the two right-hand
-side models. Their Section~3.2 traces the artificial starting simplex
-to Vershynin~\cite{V}. We give the estimates and the algorithmic reduction
-in full, without assuming any of these smoothed bounds. For the standard
-integration and norm inequalities used below, see, for example,
-Folland~\cite[Chapters 2 and~6]{F}.
+We use the model, the semi-random plane, the separation of slacks
+and multipliers, and the unit, interpolation and input paths of
+Bach and Huiberts~\cite{BH}. The numbering here refers to their full
+text of May 2026. Their Section~3.2 traces the artificial starting
+simplex to Vershynin~\cite{V}. Theorem~35 estimates slack for a
+given basis above a feasibility probability threshold. Theorem~38
+passes to separated path counts. Their Lemma~41 examines consecutive
+bases, whereas our comparison in \eqref{eq10} requires only two
+distinct retained bases. Theorem~47 leads to the bounds for unit and
+Gaussian right-hand sides in Theorems~51 and~52. Their auxiliary
+objective has a log-Lipschitz density. We work directly with its
+direction in the rotationally invariant case and prove the needed
+estimates for the entire plane. The tolerance model of Bach, Black,
+Huiberts and Kafer~\cite{BBHK} instead perturbs right-hand sides and
+uses a perturbed target. We require an exact certificate for the
+realized Gaussian input.
 
-The lower construction in~\cite{BH} uses
-$n=\lfloor(4/\sigma)^d\rfloor$ and gives a diameter lower bound of order
-$\sigma^{-1/2}\sqrt d\,(\log(4/\sigma))^{-1/4}$ in its small-noise
-regime. In this comparison the logarithms in $n$ matter, since they
-can themselves grow with $d$.
+Theorem~57 of~\cite{BH} gives a diameter lower bound of order
+$\sigma^{-1/2}\sqrt d\,\log^{-1/4}(4/\sigma)$ at
+$n=\lfloor(4/\sigma)^d\rfloor$, with probability at least $1-n^{-d}$
+for $\sigma\sqrt{\log(4/\sigma)}\le1/(2600d)$ in the small-noise
+regime. For expectation, part of the dimension gain is already
+implicit in that construction. At the same row count one may allow
+failure probability $n^{-2}$. A union bound then controls all Gaussian
+row errors by $O(\sigma\sqrt{\log n})$ in norm. With augmented means
+$(p,1)/\sqrt2$ for a $\sigma$-net of unit vectors $p$, this puts the
+polytope between concentric balls of radii $1\pm O(\sigma\sqrt{\log n})$.
+Every active $p$ is within $O((\sigma\sqrt{\log n})^{1/2})$ of the
+radial direction, by taking the scalar product in its tight equation.
+Sharing one row per $d-1$ steps therefore already gives
+$\Omega(\sigma^{-1/2}d^{3/4}\log^{-1/4}(4/\sigma))$ for small
+$\sigma\sqrt{\log n}$. Section~\ref{sec11} gains another
+factor $\sqrt{\log(4/\sigma)}$ over this comparison. In the range
+of Theorem~\ref{diameter} our bound also increases with $n$ at fixed
+$d,\sigma$, as suggested by the discussion in~\cite[Section~6]{BH}.
+
+Our construction repeats each of a smaller set of mean rows.
+The most restrictive copy in a group is
+much more concentrated than a single perturbed row. The argument
+uses the common constraints of short paths as in~\cite{BDGHL,BH}.
+Bonnet et al.~\cite{BDGHL} also control atypical shortcuts in a model
+of spherical points. Here independent Gaussian maxima govern the
+possible lengths of the steps in a chain. We prove both bounds without
+invoking a smoothed-complexity theorem. For standard integration and
+norm inequalities see Folland~\cite[Chapters 2 and~6]{F}.
 
 \subsection{Where the dimension enters}
-A basis can be optimal for a very short interval of objectives.
-Even a fixed polytope can have very short sections. For example, the
-line $y=1-\varepsilon$ cuts the unit coordinate triangle in a segment
-of length $\varepsilon$ for $0<\varepsilon<1$. We compare two
-bases for which both primal slacks and dual multipliers admit lower
-bounds. The bases need not be consecutive on the shadow. This freedom
-allows us to discard exceptional bases before summing displacements.
+Write $v+tc$ for an objective with $v$ uniform on the unit sphere
+of $c^\perp$. Let $x_i,x_j$ be the vertices of two distinct bases
+optimal at $t_i<t_j$, respectively.
+If both bases have relative slack at least $g$ and multipliers at
+least $m$, evaluating each objective at the other vertex gives
+\[
+ (t_j-t_i)c^T(x_j-x_i)\ \ge\ mg(\|x_i\|+\|x_j\|).
+\]
+The left side couples a change of slope to a displacement. After
+normalizing both changes, Cauchy--Schwarz makes the count proportional
+to $(mg)^{-1/2}$ times a logarithmic range. The crossing of the two
+objective values gives the correct normalization even at steep slopes.
 
-For an objective $v+tc$, with $v$ a random unit vector perpendicular to $c$, the inverse
-slack margin costs $O(d\sqrt L/s)$. The inverse multiplier margin costs $O(d^2\sqrt
-L(d^{-1/2}+s))$ in expectation. We take the square root of their product by pairing
-increments of $t$ with projected displacements. The two logarithmic ranges in this pairing
-are controlled by transformations preserving incidence of a normal cone with the plane.
-Finally we apply the resulting estimate to auxiliary LPs with right-hand sides on two
-different scales. The large artificial bounds used to obtain certificates can be arbitrarily
-far from the input scale. This is why we first prove an estimate that is uniform in the gap
-between the scales.
+For the slack we charge a single violated row to a randomly thinned
+system, giving $g^{-1}=O(d\sqrt L/s)$. For the multipliers we move the
+random direction on the sphere. The cost depends on the average of
+the largest $d$ directional projections, giving
+$\E[m^{-1}]=O(d^2(\min\{1,\sqrt{L/d}\}+s\sqrt L))$.
+Rotations and rank-one changes of the matrix then control the two
+logarithmic ranges among the bases actually counted.
+
+Sections~\ref{sec2}--\ref{sec7} develop these estimates. We allow
+two widely separated scales of right-hand sides for the auxiliary
+bounds and a small block of correlated rows for initialization.
+Sections~\ref{sec8}--\ref{sec10} show how to start the walk without
+knowing the noise and how to recover certificates. Section~\ref{sec11}
+proves the diameter bound independently. In Section~\ref{planar} we
+return to the planar unit model. There, integrating reciprocal edge
+lengths lets us count the effect of large perturbations only at
+vertices where they occur.
 
 \section{A deterministic right-hand side estimate}\label{sec2}
 
+For initialization we need a Gaussian estimate with two features.
+A large mean parallel to $c$ should cost only a logarithm, since it
+vanishes in the spherical displacement. Also, for each slack it
+suffices to have fresh noise in one row after revealing the others.
+
 \begin{proposition}[Two groups of right-hand sides]\label{prop}
-Let $N\ge\max(d,3)$ be an upper bound on the number of rows. In
-Sections~\ref{sec2}--\ref{sec7} write $L=\log(eN/d)$.
-Suppose $A$ has independent Gaussian entries of standard deviation
-$0<s\le1$ and row means of norm at most one. The fixed numbers $|b_i|$ are
-positive. Suppose they belong to at most two ordered groups, in each of which the ratio of
-largest to smallest is at most $\Lambda\ge1$. For the plane $W$ of Theorem~\ref{shadow}, the expected number of
-feasible bases whose normal cones meet $W$ away from zero is
+Let $N\ge\max(d,3)$ bound the number of rows. In
+Sections~\ref{sec2}--\ref{sec7} use $L=\log(eN/d)$ and
+$\theta=\min\{1,(d/L)^{1/4}\}$. Write $P_c$ for orthogonal projection
+onto $c^\perp$. Suppose
+\[
+ \|P_c\bar a_i\|\le 10^4,\qquad \|\bar a_i\|\le 10^8 N .
+\]
+The columns of $A-\bar A$ are independent centered Gaussian vectors
+with common positive definite covariance $\Sigma$. For $0<s\le1$ assume
+\[
+ (\Sigma^{-1})_{ii}\le s^{-2}\quad\hbox{for all }i,\qquad
+ \Sigma_{ii}\le
+ \begin{cases}
+  2/d & \text{on a specified set of at most $100d$ rows},\\
+  s^2 & \text{elsewhere}.
+ \end{cases}
+\]
+The fixed $|b_i|$ are positive and belong to at most two ordered
+groups. Within each group the ratio of largest to smallest is at most
+$\Lambda\ge1$. For the plane of Theorem~\ref{shadow}, independent of
+$A$, the expected number of feasible bases whose normal cones meet
+the plane away from zero is
 \begin{equation}\label{eq4}
- O\left((d^{5/4}/\sqrt s+d^{3/2})\sqrt L\,\log(eN\Lambda/s)\right).
+ O\left((\theta\,d^{5/4}/\sqrt s+d^{3/2})\sqrt L\,\log(eN\Lambda/s)\right).
 \end{equation}
-There is no dependence on the ratio \emph{between} groups.
+The gap between the groups is unrestricted.
 \end{proposition}
-This uniformity will allow a large artificial bound in Section~\ref{sec9}.
-We prove Proposition~\ref{prop} over the next five sections.
+
+The usual independent perturbations with row means of norm at most one
+correspond to $\Sigma=s^2\mathrm{Id}$ and an empty specified set.
+For any row $j$, conditioning on all other rows leaves covariance
+$\mathrm{Id}/(\Sigma^{-1})_{jj}$, by completing the square
+column by column. Revealing fewer rows only increases the conditional
+variance, by the law of total variance and the constancy of Gaussian
+conditional covariances. Thus the same hypotheses hold on every
+deterministic subset, using the corresponding principal submatrix.
 
 \subsection{Bases and signed hits}
 View row normals $a_i$ as columns. For a $d$-set $I$ write
@@ -206,8 +330,10 @@ image then contains a vertex of $P$ when $A$ has rank $d$. Indeed from a maximiz
 deficient active rank move in a nonzero common null direction of the active rows. Both short
 moves are feasible, so the objective is constant along the direction. Some inactive row cuts
 off one of the two rays by full rank. Move to the first such row and repeat, increasing the
-rank. Distinct projected vertices need distinct hits. For fewer than $d$ rows only the basis
-count will be used.
+rank. Distinct projected vertices need distinct hits. A linear sweep
+visits only hits and each basis is optimal on an interval, by convexity
+of its cone. We count distinct bases. For fewer than $d$ rows only
+the basis count will be used.
 
 For a deterministic subset $T$ of the given rows let $H(T)$ be the
 signed count for the restricted system. Throughout the estimates we use
@@ -217,7 +343,10 @@ signed count for the restricted system. Throughout the estimates we use
 with the same $N,d,s$ for every subset. We abbreviate $H(T)$ to $H$
 when the subset is understood. Empty subsets and those of size below $d$ contribute
 zero. The maximum is finite. We will charge several exceptional counts to small multiples of
-$S$.
+$S$. All the hit and separation tests are measurable. For a fixed
+basis and sign, the witness conditions reduce to finitely many
+linear inequalities in one real slope, whose endpoints can be
+compared directly.
 
 \section{Slack via one violated row}\label{sec3}
 
@@ -239,11 +368,18 @@ the density in the interval is at most $e^{tw}\phi(t)\le e\phi(t)$. Integration 
 $[t,t+1/(t+1)]$ gives $1-\Phi(t)\ge e^{-3/2}\phi(t)/(t+1)$. For larger $t$ the density is at
 most $e^{-2L}\le d/N$ and $\Phi(t)\ge1/2$. These estimates prove \eqref{eq7}.
 
-Condition on $A_I,u$. For $j\notin I$, set $t_j=(b_j-\bar a_j^T x_I)/(s\|x_I\|)$. The
-outside feasibility tests are independent with probabilities $\Phi(t_j)$. Apply \eqref{eq7}
-one row at a time, multiplying by the feasibility probabilities for all the others. Sum over
-rows, bases and signs, with \eqref{eq5} imposed. If $H_1$ counts signed bases satisfying
-\eqref{eq5} with exactly one outside violation, the expected bad count is at most
+Fix $I$, a sign and $j\notin I$. Reveal the direction and all
+rows except $j$. The cone test, $x_I$, and feasibility for all other
+rows are now fixed. Write $\mu_j$ for the conditional row mean and
+$\tau_j^2\mathrm{Id}$ for its conditional covariance. At
+$t=(b_j-\mu_j^T x_I)/(\tau_j\|x_I\|)$, the probability of passing row
+$j$ with insufficient slack is at most the left side of \eqref{eq7},
+since $g/\tau_j\le w$. Multiply by the indicators for the cone and
+the other tests, then integrate. The tail term counts a violation
+of exactly row $j$. The CDF term counts a hit, repeated at most $N$
+times on summing over $j$. Thus if $H_1$ counts signed bases passing
+\eqref{eq5} with exactly one outside violation, the expected bad count
+is at most
 \[
  1000w\left(\sqrt L\,\E H_1+d\,\E H\right).
 \]
@@ -262,7 +398,7 @@ surface measure small we must control the component of this sum along
 the current direction. Using only the largest row norm here would lose
 the gain from averaging directional projections.
 
-For fixed data put $K_A=\max_i\|a_i\|$ and define
+For fixed data put $K_A=\max_i\|P_c a_i\|$ and, for unit $v\perp c$, define
 \begin{equation}\label{eq8}
  B(v)=K_A/\sqrt d+\max_{|I|=d}d^{-1}\sum_{i\in I}|v^Ta_i|,
  \quad m(v)=\frac{\delta}{2d^2B(v)},\qquad \delta=10^{-3}.
@@ -314,22 +450,34 @@ comparison uses the image of the whole hit set, without conditioning on a partic
 of entry.
 
 \paragraph{Size of the displacement parameter.}
-We also need the unconditional estimate
+We need only the unconditional estimate
 \begin{equation}\label{eq9}
- \E B(u)\le C\sqrt L(d^{-1/2}+s).
+ \E B(u)\le C\big(\min\{1,\sqrt{L/d}\}+s\sqrt L\big).
 \end{equation}
-For a uniform unit $u$ in $k$ dimensions and a unit vector $e$, $\E e^{t u^Te}\le
-e^{t^2/(2k)}$. Indeed a standard Gaussian is its independent radius times a uniform
-direction by polar integration. The Gaussian even coordinate moments are $(2j-1)!!$ by
-integration by parts, and the radius moment of order $2j$ is at least $k^j$ by Jensen.
-Expand the exponential using symmetry. Thus $\E e^{t|u^Ta_i|}\le 2e^{t^2(1/k+s^2)/2}$ for
-$t>0$ by conditioning on the direction for the noise. The top-$d$ average in \eqref{eq8} is
-at most $t^{-1}\log(d^{-1}\sum_i e^{t|u^Ta_i|})$ by Jensen. Taking expectations and choosing
-$t=\sqrt{2\log(2N/d)/(1/k+s^2)}$ bounds this term as in \eqref{eq9}.
+For a uniform unit $u$ in $k=d-1$ dimensions and a unit vector $e$,
+$\E e^{t u^T e}\le e^{t^2/(2k)}$. Indeed a standard Gaussian is its
+independent radius times a uniform direction by polar integration.
+The even coordinate moments are $(2j-1)!!$ by integration by parts and
+the radius moment of order $2j$ is at least $k^j$ by Jensen. Expand
+the exponential using symmetry.
 
-For standard Gaussian rows $G_i$, $\E\exp(\|G_i\|^2/4)=2^{d/2}$ by the Gaussian integral.
-Hence $\E\max_i\|G_i\|^2\le4\log N+2d\log 2$ by taking the log of the sum of these
-exponentials. Since $\log N\le d+L$, the $K_A/\sqrt d$ term also satisfies \eqref{eq9}.
+If $\E e^{t|Y_i|}\le2e^{t^2\nu^2/2}$ for $t>0$, the expected top-$d$
+average of $|Y_i|$ over at most $N$ indices is at most
+$\nu\sqrt{2\log(2N/d)}$. Pad with zeros if needed, bound the average
+by $t^{-1}\log(d^{-1}\sum_i e^{t|Y_i|})$, take expectations and
+optimize in $t$. Apply this separately to the means projected on $u$
+with $\nu=10^4/\sqrt k$ and to the noise outside the specified set
+with $\nu=s$. The means also have the deterministic bound $10^4$.
+For the specified rows just sum all expected absolute noise projections
+and divide by $d$, at cost $O(d^{-1/2})$.
+
+For standard Gaussian rows $G_i$, the moment
+$\E\exp(\|G_i\|^2/4)=2^{d/2}$ gives
+$\E\max_{i\le m}\|G_i\|^2\le4\log m+2d\log 2$ by Jensen.
+Use $m\le N$ for ordinary noise and $m\le100d$ for the specified
+rows, omitting empty groups. Since $\log N\le d+L$, the term
+$\E K_A/\sqrt d$ is $O(d^{-1/2}+s\sqrt L)$. Neither maximum
+estimate requires independent rows.
 
 \section{Exceptional angles and radii among hits}\label{sec5}
 
@@ -340,14 +488,16 @@ chosen ranges by moving the matrix while preserving each unsigned hit.
 
 Let $b_*=\max_i|b_i|$ for the given full instance and put
 \[
- \eta=10^{-3}s N^{-6},\quad \epsilon=10^{-6}\eta,\quad
+ \eta=10^{-15}s N^{-8},\quad \epsilon=10^{-6}\eta,\quad
  T=1/\epsilon,\quad R_*=10^6 b_*/\eta .
 \]
-Within each subset use the event $E$ that all standardized entries of the perturbation have
-magnitude at most $5\sqrt{d\log N}$. The expected signed count off $E$ is at most one, since
-there are at most $2N^d$ signs of bases and the failure probability is at most $2N^2
-N^{-25d/2}$ by the Gaussian exponential bound. On $E$, $\|A-\bar A\|_F/s\le5N^2$ and
-$\|A\|_F\le6N^2$.
+Within a subset write $\Sigma$ for its row covariance. Use the event
+$E$ that all entries of $G=\Sigma^{-1/2}(A-\bar A)$ have magnitude
+at most $5\sqrt{d\log N}$. The expected signed count off $E$ is
+at most one, since there are at most $2N^d$ signs of bases and the
+failure probability is at most $2N^2 N^{-25d/2}$. On $E$ we have
+$\|G\|_F\le5N^2$ and $\|A\|_F\le10^{10}N^{5/2}$, since
+$\|\Sigma\|_{\op}\le\operatorname{tr}\Sigma\le N$.
 
 Fix $u$. Apply either of the following transformations for $0\le h\le\eta$.
 
@@ -356,12 +506,13 @@ Fix $u$. Apply either of the following transformations for $0\le h\le\eta$.
 \item For $w\in\{c,-c,u,-u\}$ send $A$ to $A'=A+(h/b_*) b w^T$, using the restricted
 right-hand side.
 \end{enumerate}
-Both have absolute Jacobian one on the entries. On $E$ the displacement in Frobenius norm is
-at most $6N^2\eta$. The Gaussian density at the original matrix divided by that at the image
-is bounded by
-\[
- \exp\big(5N^2\cdot 6N^2\eta/s+(6N^2\eta/s)^2/2\big)\le2.
-\]
+Both have absolute Jacobian one on the matrix entries. On $E$ the
+Frobenius displacement is at most $10^{10}N^{5/2}\eta$. Since
+$\|\Sigma^{-1}\|_{\op}\le\operatorname{tr}\Sigma^{-1}\le N/s^2$,
+the displacement in the coordinates $G$ is at most
+$\Delta=10^{10}N^3\eta/s$. The Gaussian density at the original
+matrix divided by that at the image is at most
+$\exp(5N^2\Delta+\Delta^2/2)\le2$.
 More precisely let $U_I$ be the event of an unsigned hit, and $V_I\subset U_I\cap E$ an
 exception such that $T_h(V_I)\subset U_I$ for all the indicated transformations of one type
 (with $w$ fixed in type 2). If $f$ is the matrix density, Tonelli and substitution give
@@ -393,9 +544,11 @@ $|t|=|\cot(\angle(v+tc,c))|$.
 four choices of $w$ this implies $X=w^T x_I>R_*/2$. Under transformation 2 set $r=(h/b_*)w$.
 The identities
 \[
- A'_I=A_I(\mathrm{Id}+x_I r^T),\quad x'_I=\frac{x_I}{1+r^T x_I},
- \quad b-A'x'_I=\frac{b-Ax_I}{1+r^T x_I},\quad
- C'_I=(\mathrm{Id}+r x_I^T)C_I
+ \begin{aligned}
+ A'_I&=A_I(\mathrm{Id}+x_I r^T), & x'_I&=\frac{x_I}{1+r^T x_I},\\
+ C'_I&=(\mathrm{Id}+r x_I^T)C_I, &
+ b-A'x'_I&=\frac{b-Ax_I}{1+r^T x_I}
+ \end{aligned}
 \]
 hold here with positive denominator. In particular the basis remains feasible and the cone
 map is invertible and preserves the plane as a subspace. The unsigned hit persists, even if
@@ -415,7 +568,7 @@ absolute right-hand sides.
 First count just bases touching the upper group, with the sole group treated as upper for a
 one-group instance. On $E$ these satisfy
 \[
- \|x_I\|\ge r_*=b_*/(6N^2\Lambda)
+ \|x_I\|\ge r_*=b_*/(10^{10}N^{5/2}\Lambda)
 \]
 by an active row with $|b_i|\ge b_*/\Lambda$. Fix a sign $v$, and retain any such signed
 hits with \eqref{eq6}, a good multiplier, and both cutoffs from Section~\ref{sec5}.
@@ -478,7 +631,7 @@ By \eqref{eq8}, \eqref{eq9} and Jensen,
 \[
  \E(m(u)g)^{-1/2}
  \le C d^{3/2} L^{1/4}s^{-1/2}(\E B(u))^{1/2}
- \le C (d^{5/4}/\sqrt s+d^{3/2})\sqrt L .
+ \le C (\theta\,d^{5/4}/\sqrt s+d^{3/2})\sqrt L .
 \]
 Write $F$ for the expression inside the $O$ in \eqref{eq4}. For one group the estimates
 above give $\E H\le C F+4S/100$ in \emph{every} subset, including the constant charges for
@@ -499,18 +652,33 @@ independent of $A$. With $\Lambda=\max|b_i|/\min|b_i|$ after rescaling,
 \]
 Indeed $\E\max|b_i|\le 2N$ and $\Pr(\min |b_i|<s e^{-z})\le\min(1,2Ne^{-z})$ for $z\ge0$ by
 bounding the density. Use Jensen on $\log(1+\max|b_i|)$ and integrate the latter tail. This
-proves \eqref{eq1} with $\log(en/s)$ in place of $D$.
+gives \eqref{eq1} with $\log(en/s)$ in place of both $D$ and $J$.
 
-When $\log(1/s)>2dL$ the trivial bound $\binom nd\le(en/d)^d\le1/\sqrt s$ suffices, where
-the binomial inequality follows from $(1+d/n)^n\le e^d$. Otherwise $\log(en/s)\le3dL$ since
-$J\le dL$. This yields the minimum in \eqref{eq1}, absorbing the replacement of $1/\sqrt s$
-by $1/\sqrt\sigma$ for $\sigma>1$ into $d^{3/2}$.\hfill$\square$
+When $\log(1/s)>2dL$ the trivial bound $\binom nd\le(en/d)^d\le1/\sqrt s$
+suffices, since $\theta d^{5/4}\sqrt L\ge1$. The binomial estimate follows
+from $(1+d/n)^n\le e^d$. Otherwise $\log(en/s)\le3dL$ since $J\le dL$.
+This yields the minimum $D$ for both terms. To replace $D$ by $J$ in
+the second term, observe that for $\sigma\le\theta^2/\sqrt d$ the
+first term already dominates. Otherwise
+$1/\sigma<\sqrt{\max(d,L)}$ and $D=O(J)$. For $\sigma>1$ the term
+$d^{3/2}$ absorbs the clipped noise contribution.\hfill$\square$
 
 \section{Starting a path}\label{sec8}
 
-We prove Theorem~\ref{pivots} directly. Scale the full input to standard deviation $s$ as
-above. Keep the resulting notation $A,b$. Choose a standard Gaussian objective $Z$
-independently, once for the whole algorithm. Use a formal large positive scalar $M$. Only
+We first prove Theorem~\ref{pivots} for Gaussian right-hand sides.
+Denote the input by
+$\widetilde A,\widetilde b$. Independently draw a standard Gaussian
+objective $Z$ and a uniform real $U$ in $[1,2]$, once for the whole
+algorithm. Set
+\[
+ a=10^6(1+\|\widetilde A\|_F/\sqrt n),\qquad
+ R=aU,\qquad (A,b)=(\widetilde A,\widetilde b)/R .
+\]
+This preserves the input LP and guarantees $\max_i\|a_i\|\le\sqrt n$.
+The random factor lets us compare the costs to those at deterministic
+scales without conditioning a Gaussian law on a norm test.
+
+Use a formal large positive scalar $M$. Only
 comparisons of affine functions of $M$ for sufficiently large $M$ are needed, implemented by
 comparing leading coefficients and then constants. Equivalently every fixed generic
 realization gives the same finite trial for all sufficiently large real $M$. The reason is
@@ -532,9 +700,10 @@ singularities have probability zero as before.
 
 For a fixed plane the chance that a span of $d-2$ rows meets it nontrivially is zero by
 projecting the rows onto its orthogonal complement. This excludes simultaneous vanishing
-multipliers. The same argument applies in dimension $d+1$. These assertions apply
-conditional on the independently sampled objectives and rotations, since the row data then
-have a joint density. For the unit and input segments the endpoint objectives avoid every
+multipliers. The same argument applies in dimension $d+1$. The pair of input data and scale has a joint density, by the conditional
+uniform draw. Scaling at fixed $R$ preserves absolute continuity. Thus,
+conditional on the independent objectives and rotations, the row data
+in each system have a joint density. For the unit and input segments the endpoint objectives avoid every
 span of $d-1$ rows almost surely. This also holds for $Z$ in the two $d$-dimensional slices.
 The lifted path uses the plane exclusion for spans of $d-1$ lifted rows and may start and
 stop on edges supported by $d$ rows. These assertions hold simultaneously over positive
@@ -543,18 +712,24 @@ entered in the middle of an edge.
 
 \subsection{A starting simplex}
 
-Let $J=\log(en)$ and define
-\[
- H_0=10^8(1+s\sqrt d\,J),\quad H=\max(H_0,10\max_i\|a_i\|),
- \qquad \rho=H/(100\sqrt{\log(ed)}).
-\]
-Here $H$ denotes a scale, separate from the signed count of Section~\ref{sec2}. Let
-$e_0=\one/\sqrt d$ and choose a $d\times(d-1)$ matrix $Q$ with orthonormal columns spanning
-$e_0^\perp$. Use the artificial row matrix
+Set $H=10^8 n$, $\rho=10^4$, $e_0=\one/\sqrt d$ and take a
+$d\times(d-1)$ matrix $Q$ with orthonormal columns spanning $e_0^\perp$.
+The symbol $H$ here denotes a scale. In the artificial matrix
 \[
  S_0=[\rho Q+F,\ H\one+f]
 \]
-where $F,f$ have independent $N(0,s^2)$ entries. Independently draw an orthogonal matrix $O$
+draw the $d$ columns of $[F,f]$ independently with centered Gaussian law
+and covariance
+\[
+ \Sigma_0=d^{-1}\big(\mathrm{Id}-(1-1/d)e_0e_0^T\big).
+\]
+Thus a standard Gaussian vector is scaled by $1/d$ along $e_0$ and
+by $1/\sqrt d$ on its orthogonal complement. This reduces the error
+in the sum of the starting rows. Crucially,
+$\Sigma_0^{-1}=d(\mathrm{Id}+(d-1)e_0e_0^T)$ has diagonal $2d-1$,
+so each individual row still has conditional variance $1/(2d-1)$
+in every unit direction given the others.
+Independently draw an orthogonal matrix $O$
 uniformly by orthonormalizing independent standard Gaussian columns. Rotational invariance
 gives the uniform frame distribution. In particular $O^T x/\|x\|$ is uniform for fixed
 $x\ne0$ (its distribution is the same for every unit $x$, hence agrees with that for an
@@ -563,22 +738,24 @@ independent uniform $x$). Add $S_0 O^T x\le\one$ with starting objective $O e_d$
 Here are quantitative details for the success probability, conditional on $A$. With
 probability at least $0.99$,
 \begin{equation}\label{eq12}
- \|[F,f]\|_{\op}\le 20s\sqrt d\le\rho/10,\qquad
+ \|[F,f]\|_{\op}\le 20\le\rho/10,\qquad
                  S_0^{-T}e_d>0,\qquad \|S_0^{-1}\one\|\le2/H.
 \end{equation}
 For the first bound, a maximal $1/4$-separated subset of the unit sphere is a net of size at
 most $9^d$ by packing balls of radius $1/8$ inside radius $9/8$. The operator norm is at
 most twice the maximum absolute bilinear form over pairs in the net, by approximating the
-two maximizing unit vectors. The failure probability is at most $2\cdot9^{2d}e^{-50d}$ by
-the two-sided Gaussian tail $2e^{-t^2/2}$ at $t$ standard deviations, obtained by Markov on
-the Gaussian exponential moment.
+two maximizing unit vectors. Each fixed bilinear form has variance
+at most $1/d$. The failure probability is at most $2\cdot9^{2d}e^{-50d}$
+by the two-sided Gaussian tail at $10\sqrt d$ standard deviations.
 
-Put $T_0=\rho\mathrm{Id}+Q^T F$ and $z=F^T e_0$. The vector $z$ is independent of $T_0$ by
-Gaussian orthogonality. On $\|Q^TF\|_{\op}\le\rho/10$ the inverse norm is at most $2/\rho$.
-Conditional on such $T_0$, each coordinate of $Q T_0^{-T}z$ has standard deviation at most
-$2s/\rho$. The probability that any coordinate exceeds $1/(2\sqrt d)$ in absolute value is at most
-$2d\exp(-\rho^2/(32ds^2))<0.001$ with the displayed scales. This conditioning only uses
-$Q^TF$, and the norm failure above is added separately.
+Put $T_0=\rho\mathrm{Id}+Q^T F$ and $z=F^T e_0$.
+The vector $z\sim N(0,d^{-2}\mathrm{Id})$ is independent of $T_0$
+because the two eigenspaces of $\Sigma_0$ are orthogonal.
+On $\|Q^TF\|_{\op}\le\rho/10$ the inverse norm is at most $2/\rho$.
+Conditional on such $T_0$, each coordinate of $Q T_0^{-T}z$ has
+standard deviation at most $2/(d\rho)$. The probability that any
+coordinate exceeds $1/(2\sqrt d)$ in absolute value is at most
+$2d\exp(-d\rho^2/32)<0.001$. We add the norm failure separately.
 
 Now $e_0-QT_0^{-T}z$ is positive and annihilates the first $d-1$ columns, while the last
 column is entrywise at least $H-\rho/10$. Normalizing yields the positive multipliers. In
@@ -587,11 +764,12 @@ $1/(H-\rho/10)$, and the first coordinates equal $-T_0^{-1}Q^Tf\,y_d$. This prov
 \eqref{eq12}. The starting point after rotation strictly satisfies the original unit
 constraints by the choice of $H$.
 
-The data-dependent scale does not create algebraic ties. Conditional on the rotation, the
-input matrix has a density, and given that matrix the artificial rows still have a joint
-density. Thus their concatenation has a density. We will use independence of Gaussian
-entries for the quantitative unit-path estimate only after replacing $H$ by the
-deterministic $H_0$ in Section~\ref{sec10}.
+For any fixed $O$, right multiplication by $O^T$ preserves the joint
+law of the noise columns by Gaussianity. The rows therefore satisfy
+the covariance requirements of Proposition~\ref{prop} whenever
+$s^2\le 1/(2d-1)$. Their mean projections perpendicular to $Oe_d$
+have norm at most $\rho$, regardless of $H$. This is why we used
+$K_A$ for projected normals in \eqref{eq8}.
 
 Fix $S_0$ satisfying \eqref{eq12} and $x\ne0$. Draw $O$ from Haar measure independently of
 the pair $(S_0,x)$. Then all artificial normals have strictly negative product with $x$ with
@@ -606,8 +784,9 @@ point satisfies them automatically.
 \section{The three paths and certificates}\label{sec9}
 
 Each trial draws fresh starting constraints and fresh auxiliary rows $(B,q)$, a $64(d+1)$ by
-$d+1$ matrix of independent centered Gaussians of standard deviation $s$, independent of
-everything else. These last rows implement a large bound on the variables. With probability
+$d+1$ matrix of independent centered Gaussians of variance $1/d$,
+independent of everything else. These last rows implement a large bound
+on the variables. With probability
 at least $0.99$ there is no nonzero $y$ with $(B,q)y\le0$. To see this, put $k=d+1$,
 $m=64k$. If such a vector exists it can be chosen orthogonal to $k-1$ rows. From fewer tight
 rows move in a common null direction independent of the current vector, choosing the sign to
@@ -653,8 +832,10 @@ edge direction $r$ satisfies
 Thus every forward edge strictly increases $t$. The same ratio test applies, stopping at
 $t=1$ even on an infinite edge. Each vertex visited is a hit and appears only once.
 
-A slice at $0$ or $1$ almost surely has no extra tight constraint at a basic solution by
-independence of the rows, so the crossings are unambiguous. On an edge reaching $1$, the
+In either slice the joint density argument of Section~\ref{sec8}
+excludes extra tight rows almost surely for every positive integer
+$M$ simultaneously. Thus the eventual crossings are unambiguous.
+On an edge reaching $1$, the
 in-plane witness restricted to the slice certifies optimality for $Z$.
 
 If the current vertex stays optimal for all remaining $\alpha$, it maximizes $t$ by division
@@ -677,7 +858,9 @@ At $t=1$ follow the path from $Z$ to $c$ for
 \end{equation}
 A forward ray yields a feasible point and an improving ray also for the input. At a terminal
 optimum with no cap row basic, the primal point and the multipliers certify optimality on
-the input.
+the input. In the augmented model, divide the optimality multipliers
+by $R$ to express the objective in the original row coordinates.
+An infeasibility certificate is unchanged under the scaling.
 
 Otherwise write the terminal basic point as $x_0+M v$. For all large $M$ it is input
 feasible, so $Av\le0$, and each active cap row has product one with $v$. Each active
@@ -698,7 +881,7 @@ the input, $Z$, the caps, and $S_0$, its leading nonzero vector is fixed before 
 independent Haar rotation $O$. By \eqref{eq12} and the rotation estimate applied to
 $(S_0,x)$, with constant probability the start is valid and this optimum strictly satisfies
 the starting simplex constraints. The unit path then succeeds. The other phases require no
-restart. Consequently for almost every $\mathcal D=(A,b,Z)$ the
+restart. Consequently for almost every $\mathcal D=(\widetilde A,\widetilde b,R,Z)$ the
 conditional probability $p$ of trial success satisfies
 $p\ge 0.99^2\cdot 0.03$.
 
@@ -724,102 +907,459 @@ initial slice is on an edge). We may charge the entire shadows regardless of whe
 trial reaches them. This is important because later objectives and the success tests can be
 correlated.
 
-\paragraph{Cost of initialization.}
-For the unit system first use the deterministic scale $H_0$ for the starting simplex.
-Conditional on $O$, the fixed objective is $O e_d$ and the rows, including the rotated
-artificial rows, have independent Gaussian perturbations of standard deviation $s$. Divide
-the whole system by $2H_0$ to have row means of norm at most one. The effective noise is
-$s/(2H_0)$ and the two right-hand-side groups are constant within group.
-
-The actual scale differs only if some input row has norm above $H_0/10$. The probability of
-this event is bounded by
+\paragraph{Averaging over the scale.}
+Let $G=(\widetilde A-\E\widetilde A)/\sigma$ and
+$R_0=\max(1,\sigma\sqrt d)$. Except on an event of probability at most
+$2e^{-8nd}$ we have
 \[
- n 2^{d/2}\exp\big(- (H_0/10-1)^2/(4s^2)\big)
-                 \le (100n)^{-4(d+1)}
+ 10^{-4}\sqrt{nd}\le\|G\|_F\le10\sqrt{nd}.
 \]
-by the Gaussian squared-norm moment in Section~\ref{sec4} and the value of $H_0$. Charging
-the trivial basis count there costs at most an absolute constant in expectation. This
-coupling avoids conditioning a Gaussian estimate on row norms.
+Indeed the squared norm has exponential moment $(1-2t)^{-nd/2}$ for
+$t<1/2$. Use $t=1/4$ for the upper tail and $t=-10^8/2$ for the
+lower. The trivial cost $O((100n)^{d+1})$ on the exception contributes
+$O(1)$ in expectation since $(d+1)\log(100n)\le 5nd$.
 
-\paragraph{The other two systems.}
-The rows of \eqref{eq13} have independent Gaussian entries of standard deviation $s$ and
-mean vectors of norm at most two. Its two groups are constant within group. Divide by two.
-In \eqref{eq14}, condition on $b,q$ and use independence of the matrix entries from these
-vectors. For all sufficiently large $M$ the upper group $M\one-q$ has ratio at most two and
-lies above the lower group in absolute value. Its threshold for this property can depend on
-$b,q$. Use \eqref{eq4} with $\Lambda=\max(2,\max |b_i|/\min |b_i|)$ and average as in
-Section~\ref{sec7}.
+On the displayed event the triangle inequality and
+$\|\E\widetilde A\|_F\le\sqrt n$ give
+$100R_0\le a\le12\cdot10^6R_0$. For fixed input the density of $R$
+is $1/a$ on $[a,2a]$. Write $C(r)$ for the nonnegative cost of a trial
+with the same input and independent draws but with scale fixed to $r$.
+Dropping the event after bounding the density gives
+\[
+ \E C(R)\le O(1)+\frac{1}{100R_0}
+     \int_{100R_0}^{24\cdot10^6R_0}\E C(r)\,dr .
+\]
+The interval length is $O(R_0)$. Inside the integral we may use the
+original unconditioned Gaussian law. The realized scale is used by
+the algorithm only to form the scaled data. In this comparison a
+failed start costs no pivots.
 
-More precisely, for each fixed $b,q$ outside a null set, take the limit through integer $M$
-in the conditional count first. Dominated convergence applies by the finite basis bound, and
-the upper estimate is independent of $M$ once the group property holds. For the other two
-paths the same limit is immediate. All comparisons defining a hit stabilize since cone
-membership is independent of $M$ and feasibility is affine in it.
+\paragraph{The three systems at fixed scale.}
+For each $r$ in the integral put $s_r=\sigma/r\le 1/(100\sqrt d)$
+and apply Proposition~\ref{prop} with noise floor $s_r$.
+The input rows are ordinary rows. In each application at most
+$d+64(d+1)\le100d$ rows belong to the specified set.
+\begin{itemize}
+\item On the unit path condition on $O$. The pole is $Oe_d$ and the
+independent $Z$ generates the plane. The two right-hand sides are
+$1$ and $M$. The starting rows have covariance $\Sigma_0$ and the
+cap rows have variance $1/d$. These blocks and the input are
+independent. The mean and precision bounds follow from
+Section~\ref{sec8}.
+\item In \eqref{eq13} the input block has independent noise of
+standard deviation $s_r$ also in the last column, and its row means
+have norm at most $1+1/r$. The pole is $e_{d+1}$, and the remaining
+block has variance $1/d\le2/(d+1)$. Again both groups are constant.
+\item In \eqref{eq14} condition on $b,q$. The matrix blocks are
+independent of these vectors, with the same variances as before,
+and the pole is $c$. For all sufficiently large $M$ the cap magnitudes
+lie above the input magnitudes and have ratio at most two. Use
+$\Lambda=\max(2,\max|b_i|/\min|b_i|)$ and average as in
+Section~\ref{sec7}, with $s_r$ in place of $s$.
+\end{itemize}
+In the last application, for each fixed $b,q$ outside a null set take
+the limit through integer $M$ in the conditional count first. The group
+threshold may depend on $b,q$. Cone membership is independent of $M$,
+feasibility is affine in $M$, and dominated convergence applies by the
+finite basis bound. The same limit is immediate for the other two paths.
 
 \paragraph{Combining the bounds.}
-Let $J_s=\log(en/s)$. Since $\log(eN\cdot 2H_0/s)=O(J_s)$ and
-$\sqrt{H_0/s}=O(s^{-1/2}+d^{1/4}\sqrt J)$, \eqref{eq4} and the trial estimate yield
+Write $J_s=\log(en/\min(1,\sigma))$. Uniformly over the integral,
+$\log(eN/s_r)=O(J_s)$ and
+$s_r^{-1/2}=O(\sigma^{-1/2}+d^{1/4})$. The auxiliary values of $L$
+and $\theta$ change by absolute factors. Applying \eqref{eq4} and the
+restart estimate gives the expected pivot bound
 \begin{equation}\label{eq15}
- O\left((d^{5/4}/\sqrt s+d^{3/2}\sqrt J)\sqrt L\, J_s\right).
+ O\left((\theta d^{5/4}/\sqrt\sigma+d^{3/2})\sqrt L\,J_s\right).
 \end{equation}
-If $s\le 1/(\sqrt d J)$, the second term in parentheses is at most the first. Otherwise
-$J_s=O(J)$, so the second contribution is $O(d^{3/2}J^2)$. For $\sigma>1$ this additive term
-also absorbs the use of $s=1$.
+The same split as in Section~\ref{sec7} allows $J$ in the second term.
+For the cutoff, let $L'=\log(e\,100n/d)$. A trial uses at most
+$O(\exp((d+1)L'))$ pivots by the binomial bound. The uniform restart
+estimate applies to this bound as well. When $\log(1/\sigma)>2(d+1)L'$
+it suffices by itself since $\theta d^{5/4}\sqrt L\ge1$. Otherwise
+$J_s=O(dL)$, proving \eqref{eq2} and \eqref{eq3} for the second model.
 
-Finally let $L'=\log(e\,100n/d)$. The total basis count in a trial is at most a constant
-times $\exp((d+1)L')$ by the binomial bound. The uniform restart estimate applies to this
-bound as well.
+\paragraph{Unit right-hand sides.}
+With $\widetilde b=\one$, use the same $R$ but solve
+$(\widetilde A/R)x\le\one$ and return the point $x/R$ in the original
+coordinates. Run the unit path, omit interpolation, and pivot directly
+from $Z$ to $c$ with the same caps $Bx\le M\one$. The ray and optimum
+tests of Section~\ref{sec9} apply with zero cap offsets. Rescaling the
+point and direction preserves their certificate properties. The start
+and restart analysis is unchanged. The second shadow now has constant
+right-hand sides in both groups, so the same estimates apply.
+\hfill$\square$
 
-When $\log(1/s)>2(d+1)L'$ this suffices by itself. Otherwise $J_s=O(dL)$ as $L'\le(1+\log
-100)L$. This proves \eqref{eq2} and \eqref{eq3} with $\theta=1$.
+\paragraph{Local work.}
+The scale takes $O(nd)$ operations. A trial uses $O(d^2)$ fresh normal
+draws and $O(d^3)$ arithmetic for the frame and starting system, plus
+the row tests. Even recomputing each basis inverse, the cost per pivot
+or terminal test is $O(d^3+nd)$, including the scan for a blocking row.
+The affine representation of $M$ uses two coefficients per scalar.
+The final certificate requires at most another such scan and solve.
+There is no enumeration of bases in the algorithm.
 
-\paragraph{Refinement when the number of rows is large.}
-In \eqref{eq1}--\eqref{eq3} the term containing $\sigma^{-1/2}$ is
-further multiplied by $\theta=\min\{1,(d/L)^{1/4}\}$. To see this, first
-work in the setting of Proposition~\ref{prop}, with $L=\log(eN/d)$. Write
-$a_i=\bar a_i+sG_i$. For any unit $u$ the contribution of the means to
-the average in \eqref{eq8} is at most one. Conditional on $u$, the
-$u^T G_i$ are standard normal. The log-sum-exp argument of Section~\ref{sec4}
-bounds the expected top-$d$ average of their absolute values by
-$\sqrt{2\log(2N/d)}$. The same section gives
-$\E K_A/\sqrt d\le d^{-1/2}+Cs\sqrt L$. Combining with \eqref{eq9} gives
+\section{Distance between opposite optima}\label{sec11}
+
+We now prove Theorem~\ref{diameter}. A uniform bound on the largest
+perturbation suffices to keep the polytope close to a ball. Using that
+bound for the length of every step would lose the gain from repeated
+constraints. Instead we give each group of copies a random radius and
+bound the probability of a short chain with large total radius.
+
+\subsection{Repeated rows on a sphere}
+
+Write $k_0=d-1$, $\eta=(\sigma\sqrt d)^{1/2}$ and $T=\sqrt{d+q_0}$,
+so $q_0=\max\{0,\log(n\eta^{k_0})\}$. Set
 \[
- \E B(u)\le C\big(\min\{1,\sqrt{L/d}\}+s\sqrt L\big).
+ h=12d/B=12\max\{n^{-1/k_0},\sqrt{\sigma d/T}\}.
 \]
-The square-root estimate of Section~\ref{sec7} now gives
-$C(\theta d^{5/4}/\sqrt s+d^{3/2})\sqrt L$. This proves the corresponding
-refinement of \eqref{eq4} and hence of \eqref{eq1}, since
-$\theta d^{5/4}\sqrt L\ge1$ suffices for the finite-count cutoff.
+We can make $h$ arbitrarily small by taking $C_0$ large and $c_0$
+small, since $\sqrt{\sigma d/T}\le\eta$. Choose a maximal
+$h$-separated set $p_1,\ldots,p_m$ on the unit sphere in $\R^d$.
+It covers the sphere within distance $h$, and
+\[
+ h^{-k_0}\le m\le(12/h)^{k_0}\le n .
+\]
+For the lower bound, project the cover onto a $k_0$-dimensional unit
+ball. For the upper bound, the disjoint balls of radius $h/2$ about
+the centers lie in a shell of radii $1\pm h/2$. Comparing volumes
+gives $m\le d\,2^d(1+h/2)^{k_0} h^{-k_0}\le(12/h)^{k_0}$ for $h\le1$.
 
-Restoring $L=\log(en/d)$ changes the auxiliary values of $\theta$ by at most
-absolute factors. The initialization estimate and $\theta\le1$ give
-\eqref{eq15} with its first summand multiplied by $\theta$. For
-$s\le\theta^2/(\sqrt d\,J)$ the modified first summand dominates the second.
-Otherwise $1/s<J\sqrt{\max(d,L)}$, so $J_s=O(J)$. The same finite-count
-cutoff and the same absorption for $\sigma>1$ give the claimed refinement
-of \eqref{eq2} and \eqref{eq3} and complete the proof of
-Theorem~\ref{pivots}. This leaves the power in \eqref{eq3} unchanged
-when $L\le d$.\hfill$\square$
+Split the $n$ rows as evenly as possible among the $m$ groups.
+Each group has $M=\lfloor n/m\rfloor$ or $M+1$ rows. We have
+\[
+ d+\log M\asymp T^2 .
+\]
+Indeed if $q_0=0$ then $h=12n^{-1/k_0}$ and $1\le M\le12^{k_0}$.
+Otherwise $h=12\eta(1+q_0/d)^{-1/4}$, so
+\[
+ \tfrac34 q_0\le q_0-\tfrac{k_0}{4}\log(1+q_0/d)
+   =\log\big(n(h/12)^{k_0}\big)\le\log(n/m)\le q_0+k_0\log 12 .
+\]
+Rounding down loses at most $\log 2$ in the logarithm.
 
-\section{Scope and finite checks}
-The proof is analytic. In particular, \eqref{eq15} still contains a logarithm
-of the inverse noise. The finite bound on the number of bases is what
-gives the uniform dimension exponent at the stated noise power. The
-argument gives no new lower bound. It leaves open the optimal dependence
-on dimension and the corresponding upper bound when both objectives
-are chosen adversarially. The change of variables in Section~\ref{sec4}
-uses a random second direction.
+Use mean $p_i$ in the unit model and augmented mean $(p_i,1)/\sqrt2$
+in the second model. Both have norm one. Multiplying the second
+system by $\sqrt2$, we can write either system as
+\[
+ p_i^T x+\lambda\sigma\, G_{i\ell}^T V(x)\le1 ,
+ \qquad
+ (\lambda,V(x))=
+ \begin{cases}
+  (1,x) & \text{unit},\\
+  (\sqrt2,(x,-1)) & \text{augmented}.
+ \end{cases}
+\]
+Here the $G_{i\ell}$ are independent standard Gaussian vectors of
+the appropriate dimension. Write $v(R)=\|V(Rw)\|$ for unit $w$ and
+$R\ge0$, thus $v(R)=R$ or $\sqrt{1+R^2}$.
 
-The accompanying Python program checks the incidence identity on all
-56 bases and 256 row subsets of one three-dimensional system, together
-with 126 instances of the shear identities. It checks the two objective
-losses on a subsequence of 14 vertices, the starting basis, a change of
-slice basis, an infeasibility certificate and an improving ray using
-rational arithmetic. The angular estimates in the packing example use
-floating point. The program also evaluates 750 examples of the spherical
-Jacobian and 1,158 scalar Gaussian density bounds numerically. These
-finite checks do not establish the distributional estimates or the
-expected pivot bound.
+Let $\bar\Phi=1-\Phi$ and let $a$ be the smallest number at least
+$\sqrt d$ for which $M\bar\Phi(a)\le1$. Then $a\asymp T$.
+Indeed the Gaussian upper tail gives $a\le\max(\sqrt d,\sqrt{2\log M})$,
+and integrating the density on $[a,a+1]$ gives $\log M=O(a^2)$.
+Clipping at $\sqrt d$ lets the argument include groups of size one.
+Define
+\[
+ f(R)=R+\lambda\sigma a v(R),\qquad f(r)=1,\quad r>0 .
+\]
+The root exists uniquely and $1-r=O(\sigma T)$. The radius $r$ is
+a reference radius for all groups. For large groups the quantile
+of the most restrictive copy accounts for the shift from the sphere.
+
+\subsection{A uniform estimate within one group}
+
+Set $v_i=V(rp_i)/v(r)$. For each copy write
+$G_{i\ell}=y_\ell v_i+z_\ell$, with $z_\ell\perp v_i$. The standard
+normal $y_\ell$ and the standard Gaussian $z_\ell$ in $v_i^\perp$
+are independent. Let $K_i$ be the least positive integer $k$ such that
+\begin{equation}\label{marks}
+ \max_\ell \big(a(y_\ell-a)+\|z_\ell\|^2/8\big)\le dk,
+ \qquad \max_\ell a(y_\ell-a)\ge-dk .
+\end{equation}
+The $K_i$ are independent. For absolute $C,c>0$ they satisfy
+\begin{equation}\label{marktail}
+ \Pr(K_i=k)\le \exp(Cd-cdk)\qquad(k\ge1).
+\end{equation}
+
+To see this, the Gaussian hazard $H(t)=\phi(t)/\bar\Phi(t)$ is
+increasing, since $H'=H(H-t)$ and $H(t)\ge t$ by integrating
+$x\phi(x)$ over $[t,\infty)$. Integration by parts gives
+$H(a)\le a+1/a$. Hence $\log\bar\Phi$ is concave and
+$1\le H(a)/a\le2$. Its tangent bound, conditional on $z_\ell$,
+bounds the probability of failure of the first test in \eqref{marks}
+by
+\[
+ (M+1)\bar\Phi(a)e^{-dk}\E e^{\|z_\ell\|^2/4}
+ \le 2^{1+d/2} e^{-dk},
+\]
+since $\dim v_i^\perp\le d$. For the second test put $x=dk$.
+If $a=\sqrt d$, then for $k\ge2$ even the first copy has probability
+at most $\exp(-d(k-1)^2/2)$ of falling below $a-x/a$. For $k=1$
+the bound by one suffices. Now suppose $a>\sqrt d$, so $M\bar\Phi(a)=1$.
+If $x\le a^2$, integrating
+$H(t)\ge t$ from $a-x/a$ to $a$ gives
+$M\bar\Phi(a-x/a)\ge e^{x/2}$, so the failure probability is at most
+$\exp(-e^{x/2})$. If $x>a^2$, put $b=x/a-a>0$. The probability is
+at most $(e^{-b^2/2}/2)^M$ by integrating the same hazard bound from
+zero. This is $\exp(-\Omega(x))$ or smaller since
+$x=a^2+ab\le(3a^2+b^2)/2$ and $M\ge a^2$.
+Applying these bounds at $k-1$ for $k\ge2$ proves \eqref{marktail}.
+
+For every unit vector $q$ with $\gamma=q^T v_i\ge1/2$ we have
+\begin{equation}\label{envelope}
+ \left|\max_\ell G_{i\ell}^T q-a\right|
+ \le C\big(dK_i/a+a\|q-v_i\|^2\big).
+\end{equation}
+Indeed with $b=\|q-v_i\|$ the upper deviation for any copy is at most
+$dK_i/a-\|z_\ell\|^2/(16a)+b\|z_\ell\|$, which is at most
+$dK_i/a+4ab^2$. For the copy witnessing the second test,
+$\|z_\ell\|\le4\sqrt{dK_i}$ by the first test. Its projection is at
+least $a-ab^2/2-dK_i/a-4b\sqrt{dK_i}$ since $1-\gamma=b^2/2$.
+This proves the simultaneous estimate, including for data-dependent
+directions.
+
+\subsection{From tight rows to a chain}
+
+Put $U=\sqrt{\log n+B}$. Since $T^2\le d+\log n$,
+\[
+ \sigma^2 B\le \sigma^{3/2}\sqrt{d T}
+      \le C(\sigma\sqrt{\log n})^{3/2}.
+\]
+Thus $\sigma U$ is small. With probability at least $1-e^{-B}$ all
+$\|G_{i\ell}\|\le 10U$, by the squared-norm moment
+$2^{(d+1)/2}$ at parameter $1/4$ and a union bound. Work on this event.
+For $x=Rw$ with $R\ge0$ and $\|w\|=1$, the maximum left side over
+all rows lies between
+$R(1-h^2/2)-20\sigma U(1+R)$ and $R+20\sigma U(1+R)$.
+Thus the polytope contains the ball of radius $0.99$ and lies in
+the ball of radius $1.01$ for our choices of constants. It is simple
+almost surely.
+
+At a boundary point $Rw$ let $j$ index a nearest net point to $w$
+and let $i$ be any group with a tight row. Put $t_i=\|w-p_i\|$.
+We claim
+\begin{equation}\label{chain}
+ \|p_i-p_j\|\le C h(\sqrt{K_i}+\sqrt{K_j}).
+\end{equation}
+First, $R(1-t_i^2/2)=1+O(\sigma U)$ by tightness, and the preceding
+bounds give $R=1+O(\sigma U+h^2)$. Thus $t_i^2=O(\sigma U+h^2)$,
+while $t_j\le h$.
+For $q=V(Rw)/v(R)$ and $l=i,j$ we have
+$\|q-v_l\|\le C(t_l+|R-r|)$ by normalization. In particular
+$q^Tv_l\ge1/2$. By \eqref{envelope} and $\sigma d/a=O(h^2)$ the maximum left side in group
+$l$ differs from $f(R)-Rt_l^2/2$ by at most
+\[
+ C\big(h^2 K_l+\sigma T(t_l^2+(R-r)^2)\big).
+\]
+Use feasibility for $j$ and equality for $i$, absorbing the term
+$C\sigma T t_i^2$ into $Rt_i^2/2$. This gives
+\[
+ \begin{aligned}
+ f(R)-1&\le C h^2 K_j+C\sigma T(R-r)^2,\\
+ 1-f(R)+t_i^2/4&\le C h^2 K_i+C\sigma T(R-r)^2 .
+ \end{aligned}
+\]
+Since $f'\ge1$ on the positive axis, the first inequality for $R\ge r$
+and the second for $R\le r$ yield
+$|R-r|\le C h^2(K_i+K_j)$ after absorption.
+Adding the two inequalities now proves \eqref{chain} by $t_j\le h$.
+
+Join distinct labels satisfying \eqref{chain} in a graph, using the
+same fixed constant, denoted by $A_0$. With probability at least
+$1-\exp(-\Omega(d/h))$ this graph has no path with at most
+$c_3/h$ labels whose endpoints are at distance at least one, for
+a sufficiently small absolute $c_3>0$. To prove this, erase loops.
+For a simple path with $s$ labels and prescribed marks $k_1,\ldots,k_s$,
+the endpoint condition requires
+$\sum_{\nu=1}^s\sqrt{k_\nu}\ge 1/(2A_0 h)$.
+Given the current label, ball packing bounds the number of possible
+next labels by
+\[
+ \big(1+2A_0(\sqrt{k_\nu}+\sqrt{k_{\nu+1}})\big)^d
+ \le (C\sqrt{k_\nu k_{\nu+1}})^d .
+\]
+Count deterministic label sequences subject to these distance tests.
+For each sequence of distinct labels multiply the probabilities in
+\eqref{marktail}. Summing over marks, with an exponential weight for
+the required total, bounds the probability for this $s$ by
+\[
+ m e^{-d/(2A_0 h)}
+ \left(\sum_{k\ge1} (C k)^d
+       \exp(Cd-cdk+d\sqrt k)\right)^s
+ \le m\exp\big(-d/(2A_0 h)+C' d s\big).
+\]
+The series bound follows from
+$\log(C k)+C+\sqrt k\le C''+ck/2$ and a geometric sum.
+Now $\log m\le d\log(3/h)=o(d/h)$ as $h\to0$.
+Choosing $c_3$ small and then $h$ sufficiently small proves the claim by summing over
+$s\le c_3/h$. The argument uses independence before imposing the
+ball event or selecting a path.
+
+Finally, take any walk of $k$ edges between opposite optima.
+The unit directions of its endpoints have distance at least
+$2(0.99)/1.01$ by their scalar products with the objective. Their
+nearest net points therefore have distance at least one. Divide
+the walk into $\lceil k/(d-1)\rceil$ blocks of at most $d-1$ edges.
+Adjacent vertices of a simple polytope exchange one tight row,
+so each block has a row common to both endpoints. By \eqref{chain}
+its label connects their nearest labels in at most two steps,
+allowing coincidences. Hence
+\[
+ 1+2\lceil k/(d-1)\rceil>c_3/h,\qquad k=\Omega(d/h).
+\]
+Since $d/h=B/12$, the two failure probabilities sum to at most
+$\exp(-c_1 B)$ after adjusting the constant.
+
+For the final path, fix a generic input on this event. Write $x_z$
+for the optimum at a generic objective $z$ and $D_P$ for graph
+distance. Then
+\[
+ D_P(x_Z,x_c)+D_P(x_{-Z},x_c)
+ \ \ge\ D_P(x_Z,x_{-Z})\ \ge\ c_2 B .
+\]
+The two terms have the same conditional law. Since $Z$ is drawn
+once and retained through the restarts, the successful trial uses
+this same $Z$ almost surely. Boundedness makes the caps redundant
+in the final slice once the auxiliary bound of Section~\ref{sec8}
+is sufficiently large.
+Consequently its last path runs from $x_Z$ to $x_c$ on the original
+polytope, after undoing the uniform scaling in the unit model.
+Its conditional expected length is at least $c_2B/2$.
+All its visited bases are distinct hits of the plane spanned by
+$Z,c$. Averaging proves the remaining assertions of
+Theorem~\ref{diameter}.\hfill$\square$
+
+\section{The planar unit model}\label{planar}
+
+In dimension two the shadow is the whole feasible region. Its vertex
+count for unit right-hand sides has the same worst-case order as
+the number of edges of the Gaussian convex hull. Devillers, Glisse,
+Goaoc and Thomasse~\cite[Theorem~10]{DGGT} gave the polygon lower
+bound using a regular $n$-gon. Huiberts, Lee and Zhang~\cite[Theorem~1.4
+and Table~2]{HLZ} proved the upper bound with $\log n$ in the
+noise-dependent term. We localize that logarithm to $n\sqrt\sigma$.
+The distinction matters, for example, when $\sigma=(\log n)/n^2$.
+
+\begin{theorem}[Planar shadows and hulls]\label{planarthm}
+Let $n\ge3$, $\sigma>0$, and let $a_i$ be independent planar
+Gaussians with covariance $\sigma^2\mathrm{Id}$ and means in the
+unit disk. The supremum over the means of the expected number of
+vertices of $\{x:a_i^T x\le1,\ 1\le i\le n\}$ is
+\[
+ \Theta\!\left(\min\left\{n,\ \sqrt{\log n}
+       +\sigma^{-1/2}\log^{1/4}(e+n\sqrt\sigma)\right\}\right).
+\]
+The same estimate holds for the expected edge count of
+$\operatorname{conv}\{a_1,\ldots,a_n\}$ maximized over the means.
+\end{theorem}
+
+Almost surely a feasible basis corresponds exactly to a hull edge
+with positive support value. Indeed its two rows lie on a supporting
+line of level one, and conversely a line with positive support can
+be scaled to this level. The two rows are then linearly independent.
+This criterion includes unbounded feasible regions.
+
+\paragraph{Upper bound.}
+Put $T=\sqrt{2\min\{\log(en),\log(e+n\sqrt\sigma)\}}$.
+Call a point good if its distance from its mean is at most $\sigma T$.
+The expected number of edges incident to a bad point is at most
+$2n e^{-T^2/2}=O(1+\sigma^{-1/2})$ by polar integration.
+The expected perimeter is $O(1+\sigma\sqrt{\log n})$ by the maximum
+norm estimate in Section~\ref{sec4}, since the total variation in
+each coordinate around the hull is twice its range. It remains to
+prove
+\begin{equation}\label{inverse}
+ \E\sum_{\text{both endpoints good}}\frac1{\text{edge length}}
+ \le C T/\sigma .
+\end{equation}
+Indeed, two applications of Cauchy--Schwarz bound the expected number
+of these edges by $O(\sqrt{(1+\sigma\sqrt{\log n})T/\sigma})$.
+Together with the trivial bound $n$, this gives the upper estimate.
+
+Fix an index $i$ and condition on the other points. Let
+$u=(\cos\alpha,\sin\alpha)$, $w=u'$ and $Y_i=\max_{j\ne i}u^Ta_j$.
+On each interval where $j$ is the unique maximizer, a supporting
+edge from $a_j$ to $a_i$ with outward normal $u$ is parametrized by
+$a_i=a_j+t w$, $t\in\R\setminus\{0\}$. Its length $|t|$ cancels
+the absolute Jacobian $|t|$ in $(\alpha,t)$. Integrating over
+$0\le\alpha<2\pi$ thus counts each incident edge once, with its
+outward normal. Endpoints of the intervals have measure zero.
+
+At fixed $\alpha$ let $f_i,F_i$ denote the density and distribution
+function of $u^Ta_i$ and $\mu_i=u^T\bar a_i$. Let $\chi$ be one
+on $(-\infty,T]$, linear down to zero at $T+1$, and zero thereafter.
+For a good $a_i$ we have $\chi((Y_i-\mu_i)/\sigma)=1$ on the line.
+Dropping the test at the other endpoint and integrating the density
+of $a_i$ along the line gives an upper bound
+$g_i(Y_i)$, with $g_i(y)=f_i(y)\chi((y-\mu_i)/\sigma)$.
+Averaging over the other points and summing over $i$ gives, per
+unit angle,
+\[
+ \sum_i\int_{\R} g_i\,d\!\prod_{j\ne i}F_j
+ =-\sum_i\int_{\R}g_i'(y)\prod_{j\ne i}F_j(y)\,dy
+ \le\frac{T+2}{\sigma}.
+\]
+Here $-g_i'\le (T+2)f_i/\sigma$ almost everywhere and the sum of
+$f_i\prod_{j\ne i}F_j$ is the density of the maximum. Integration
+over the circle counts every good edge twice, proving \eqref{inverse}.
+In particular no bound on
+the largest perturbation among all $n$ points was needed for the
+reciprocal lengths.
+
+\paragraph{Lower bound.}
+We give a proof for positive support using the groups of
+Section~\ref{sec11}. A vertex exposed at positive level has at least
+one incident edge of positive support, because its exposing direction
+is a nonnegative combination of the two edge normals. Each such edge
+can be charged by at most two vertices.
+
+First take all means zero. For each fixed direction the maximal
+projection is at least $\sigma\sqrt{\log n}$ with probability bounded
+below by a positive constant, by the Gaussian tail lower bound.
+The perpendicular coordinate of the winner is still $N(0,\sigma^2)$.
+With constant probability the winner thus lies within angle
+$1/\sqrt{\log n}$ of the direction. Taking disjoint angular intervals
+of this half-width gives $\Omega(\sqrt{\log n})$ distinct positive-level
+winners in expectation.
+
+It suffices now to treat $\sigma\le1$, since for $\sigma>1$ the second
+term is $O(\sqrt{\log n})$. Put $S=\sqrt{\log(e+n\sqrt\sigma)}$
+and $m=\lfloor\epsilon\min(n,\sqrt{S/\sigma})\rfloor$ for a small
+absolute $\epsilon>0$. We may assume $m\ge3$, since otherwise the
+desired additional bound is constant. Split the points evenly among
+the $m$ unit vectors of a regular polygon, using these vectors as
+means. Let $M=\lfloor n/m\rfloor$ and $\bar\Phi(a)=1/(4M)$.
+Then $a\ge c S$ for an absolute $c>0$. Indeed
+$M\ge n\sqrt\sigma/(2\epsilon\sqrt S)$, so
+$\log(eM)\gtrsim\log(e+n\sqrt\sigma)$, and the Gaussian tail
+lower bound gives $a\gtrsim\sqrt{\log(eM)}$.
+
+In the direction of a group's own mean, its maximum exceeds
+$1+\sigma a$ with probability at least $1-e^{-1/4}$.
+A group at cyclic distance $j\ge1$ has projected mean at most
+$1-8j^2/m^2$ by the sine bound on $[0,\pi/2]$. Its probability
+of exceeding that level is at most
+\[
+ (M+1)\bar\Phi(a)\exp(-8aj^2/(m^2\sigma))
+ \le \tfrac12\exp(-8cj^2/\epsilon^2),
+\]
+using the Gaussian hazard bound from Section~\ref{sec11}.
+Summing over at most two groups at each distance makes this loss less
+than $(1-e^{-1/4})/2$ for small enough $\epsilon$. Thus a constant
+fraction of the groups supply distinct positive-level winners in
+expectation. This proves both lower bounds.\hfill$\square$
+
+\paragraph{Scope.}
+In two dimensions Theorem~\ref{planarthm} determines the worst-case
+order for the unit model. In higher dimensions Theorem~\ref{shadow}
+uses a random second direction in the spherical change of variables.
+It does not give the same estimate for a prescribed plane.
+Theorem~\ref{diameter} allows the logarithm of the row count to
+grow with the dimension. Comparing the two powers of $d$ alone
+would therefore misstate the remaining gap.
+
 
 \section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
@@ -830,12 +1370,28 @@ E.~Bach and S.~Huiberts.
 \href{https://doi.org/10.1109/FOCS63196.2025.00096}{Optimal smoothed analysis of the simplex method}.
 In \emph{66th IEEE Symposium on Foundations of Computer Science (FOCS)},
 pp.~1829--1856, 2025. Full text at
-\href{https://arxiv.org/abs/2504.04197}{arXiv:2504.04197}.
+\href{https://arxiv.org/abs/2504.04197v2}{arXiv:2504.04197}.
+
+\bibitem{BBHK}
+E.~Bach, A.~E. Black, S.~Huiberts and S.~Kafer.
+\href{https://doi.org/10.1145/3798129.3800742}{Beyond smoothed analysis: Analyzing the simplex method by-the-book}.
+In \emph{58th ACM Symposium on Theory of Computing (STOC)},
+pp.~222--233, 2026.
+
+\bibitem{BDGHL}
+G.~Bonnet, D.~Dadush, U.~Grupel, S.~Huiberts and G.~Livshyts.
+\href{https://doi.org/10.1007/s00454-025-00814-6}{Asymptotic bounds on the combinatorial diameter of random polytopes}.
+\emph{Discrete \& Computational Geometry}, 75:667--708, 2026.
 
 \bibitem{DH}
 D.~Dadush and S.~Huiberts.
 \href{https://doi.org/10.1137/18M1197205}{A friendly smoothed analysis of the simplex method}.
 \emph{SIAM Journal on Computing}, 49(5):STOC18-449--STOC18-499, 2020.
+
+\bibitem{DGGT}
+O.~Devillers, M.~Glisse, X.~Goaoc and R.~Thomasse.
+\href{https://doi.org/10.20382/jocg.v7i2a6}{Smoothed complexity of convex hulls by witnesses and collectors}.
+\emph{Journal of Computational Geometry}, 7(2):101--144, 2016.
 
 \bibitem{F}
 G.~B. Folland.

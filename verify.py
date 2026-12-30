@@ -1,7 +1,7 @@
 """Finite checks for the smoothed simplex bounds. Python 3.9+, standard library, no file inputs."""
 from fractions import Fraction as F
 from itertools import combinations
-from math import asinh, comb, cos, e, erfc, exp, isclose, log, pi, sin, sqrt
+from math import asinh, ceil, comb, cos, e, erfc, exp, isclose, log, pi, sin, sqrt
 from random import Random
 
 if not __debug__:
@@ -259,6 +259,101 @@ def sphere():
     print("Numerical spherical Jacobian:", samples, "samples")
 
 
+def conditional_noise():
+    # Recover the variance left after regression on every subset of the other
+    # artificial rows. By exchangeability only the subset size matters.
+    for d in (2, 3, 4, 9, 12):
+        off = -F(d-1, d**3)
+        diag = F(1, d)+off
+        assert diag+(d-1)*off == F(1, d*d)
+        for m in range(d):
+            A = tuple(tuple(diag if i == j else off for j in range(m))
+                      for i in range(m))
+            coeff = solve(A, (off,)*m) if m else ()
+            residual = diag-off*sum(coeff)
+            assert residual >= F(1, 2*d-1)
+            if m == d-1:
+                assert residual == F(1, 2*d-1)
+    print("Exact conditional variances of starting rows")
+
+
+def net_scales():
+    # Work with log n so that the transition n*(sigma*sqrt(d))^((d-1)/2)
+    # can be tested on either side of 1 even for very large row counts.
+    for d in (2, 3, 9, 37, 400):
+        k = d-1
+        for sigma in (1.e-50, 1.e-24, 1.e-12):
+            eta = sqrt(sigma*sqrt(d))
+            for offset in (-1., 0., 1., d, 100*d):
+                ln = -k*log(eta)+offset
+                q = max(0., ln+k*log(eta))
+                T = sqrt(d+q)
+                h = 12*max(exp(-ln/k), sqrt(sigma*d/T))
+                B = min(d*exp(ln/k), sqrt(d*T/sigma))
+                assert isclose(h*B, 12*d)
+                assert .75*q-1.e-8 <= ln+k*log(h/12) <= q+1.e-8
+                assert d*2**d*(1+h/2)**k <= 12**k
+                assert sigma**2*B <= 2*(sigma*sqrt(ln))**1.5
+    print("Numerical net and repetition scales across the transition")
+
+
+def repeated_rows():
+    # Coordinate along the reference vector followed by transverse coordinates.
+    rng = Random(1079)
+    for d in (2, 3, 9, 25):
+        for size in (d, d+1):
+            for copies in (1, 2, 8, 25, 250):
+                lo, hi = 0., 10.
+                for _ in range(60):
+                    a = (lo+hi)/2
+                    if copies*erfc(a/sqrt(2))/2 > 1:
+                        lo = a
+                    else:
+                        hi = a
+                a = max(sqrt(d), hi)
+                group = [tuple(rng.gauss(0, 1) for _ in range(size))
+                         for _ in range(copies)]
+                upper = max(a*(g[0]-a)+dot(g[1:], g[1:])/8 for g in group)
+                lower = a*(a-max(g[0] for g in group))
+                k = max(1, ceil(max(upper, lower)/d))
+                # Include directions chosen after revealing the group.
+                for g in group[:8]:
+                    z = scale(1/sqrt(dot(g[1:], g[1:])), g[1:])
+                    for gamma in (.5, .75, .999, 1.):
+                        q = (gamma,)+scale(sqrt(1-gamma**2), z)
+                        score = max(dot(x, q) for x in group)
+                        bound = d*k/a+2*a*(1-gamma)
+                        assert abs(score-a) <= 5*bound
+    print("Numerical repeated-row envelopes in both models")
+
+
+def planar():
+    # Compare independent orientation tests for outward hull edges to primal
+    # feasibility. The second example has all normals in one open half-plane.
+    for points in (((3, 1), (1, 4), (-4, 1), (-1, -3), (2, -2)),
+                   ((1, 1), (3, -2), (5, 1), (4, 5), (2, 3))):
+        for i, j in combinations(range(len(points)), 2):
+            p, q = points[i], points[j]
+            normal = (q[1]-p[1], p[0]-q[0])
+            values = [dot(normal, x) for x in points]
+            level = values[i]
+            assert level and values.count(level) == 2
+            exposed = (max(values) == level > 0 or min(values) == level < 0)
+            x = solve((p, q), (1, 1))
+            assert exposed == (max(mv(points, x)) <= 1)
+    # Three centered unit Gaussians always form a triangle. The sum over
+    # incidences of reciprocal edge lengths is six times the reciprocal
+    # moment of a Rayleigh variable of scale sqrt(2).
+    step = .002
+    angular = 0.
+    for i in range(-5000, 5001):
+        y = i*step
+        f = exp(-y*y/2)/sqrt(2*pi)
+        angular += step*3*f*2*f*erfc(-y/sqrt(2))/2
+    assert isclose(2*pi*angular, 3*sqrt(pi), rel_tol=1.e-11)
+    print("Exact positive-support tests and numerical triangle integral")
+
+
 def scalar_bounds():
     checks = 0
     for d, n in ((2, 3), (3, 3), (6, 30), (40, 1000),
@@ -279,17 +374,26 @@ def scalar_bounds():
             checks += 1
         assert 1000*w*(sqrt(L)*4*d+d) < .01
         assert 32*1.e-6 < .01
-        assert 30*.001/n**2+18*.001**2/n**8 < log(2)
+        delta = 1.e-5/n**5
+        assert 5*n**2*delta+delta**2/2 < log(2)
         assert 4*n**2*exp(-11.5*d*log(n)) < 1
         k = d+1
         assert log(2)+log(comb(64*k, k-1))-(63*k+1)*log(2) < log(.01)
-        for s in (1.0, 1.e-3, 1.e-10, 1.e-60):
-            H = 1.e8*(1+s*sqrt(d)*J)
-            r = H/(100*sqrt(1+log(d)))
-            assert 20*s*sqrt(d) <= r/10
-            assert 2*d*exp(-r*r/(32*d*s*s)) < .001
-            assert log(n)+d*log(2)/2-(H/10-1)**2/(4*s*s) < -4*(d+1)*log(100*n)
-            assert exp(-1.5**2/2)/(2*sqrt(2*pi))-d*exp(-H*H/(32*r*r)) > .03
+        H, rho = 1.e8*n, 1.e4
+        assert 20 <= rho/10 and 2*d*exp(-d*rho*rho/32) < .001
+        assert exp(-1.5**2/2)/(2*sqrt(2*pi))-d*exp(-H*H/(32*rho*rho)) > .03
+        assert (d+1)*log(100*n) <= 5*n*d
+        assert .5-.5*log(1+1.e8) < -8 and .5*log(2)-25 < -8
+        theta = min(1, (d/L)**.25)
+        assert isclose(theta**2/sqrt(d), 1/sqrt(max(d, L)))
+        for sigma in (1.e30, 1., 1.e-3, 1.e-10, 1.e-60):
+            R0 = max(1, sigma*sqrt(d))
+            lower = 1.e6*max(1, .0001*sigma*sqrt(d))
+            upper = 1.e6*(2+10*sigma*sqrt(d))
+            assert lower >= 100*R0 or isclose(lower, 100*R0, rel_tol=1.e-14)
+            assert upper <= 12.e6*R0 or isclose(upper, 12.e6*R0, rel_tol=1.e-14)
+            assert sigma*sqrt(d) <= R0
+            assert (sigma/(100*R0))**2 <= 1/(2*d-1)
     # Propagation of the dimension and logarithm powers, using rationals.
     mult_loss = (2-F(1, 2), F(1, 2))
     slack_loss = (1, F(1, 2))
@@ -304,5 +408,9 @@ if __name__ == "__main__":
     packing()
     certificates()
     sphere()
+    conditional_noise()
+    net_scales()
+    repeated_rows()
+    planar()
     scalar_bounds()
     print("PASS. Finite checks only. General bounds require the analytic proof.")
